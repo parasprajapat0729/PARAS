@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url><loc>/en</loc><xhtml:link rel="alternate" hreflang="hi" href="/hi"/></url>
+  <url><loc>/hi</loc><xhtml:link rel="alternate" hreflang="en" href="/en"/></url>
+  <url><loc>/en/about</loc><xhtml:link rel="alternate" hreflang="hi" href="/hi/about"/></url>
+  <url><loc>/en/services</loc><xhtml:link rel="alternate" hreflang="hi" href="/hi/services"/></url>
+  <url><loc>/en/services/e-waste-recycling</loc></url>
+  <url><loc>/en/services/e-waste-refurbishment</loc></url>
+  <url><loc>/en/services/telecom-equipment-recycling</loc></url>
+  <url><loc>/en/services/pcb-recycling</loc></url>
+  <url><loc>/en/services/cable-wire-recycling</loc></url>
+  <url><loc>/en/services/plastic-recycling</loc></url>
+  <url><loc>/en/services/industrial-waste-management</loc></url>
+  <url><loc>/en/waste</loc><xhtml:link rel="alternate" hreflang="hi" href="/hi/waste"/></url>
+  <url><loc>/en/infrastructure</loc><xhtml:link rel="alternate" hreflang="hi" href="/hi/infrastructure"/></url>
+  <url><loc>/en/compliance</loc><xhtml:link rel="alternate" hreflang="hi" href="/hi/compliance"/></url>
+  <url><loc>/en/sustainability</loc><xhtml:link rel="alternate" hreflang="hi" href="/hi/sustainability"/></url>
+  <url><loc>/en/gallery</loc><xhtml:link rel="alternate" hreflang="hi" href="/hi/gallery"/></url>
+  <url><loc>/en/careers</loc><xhtml:link rel="alternate" hreflang="hi" href="/hi/careers"/></url>
+  <url><loc>/en/contact</loc><xhtml:link rel="alternate" hreflang="hi" href="/hi/contact"/></url>
+  <url><loc>/en/sell-waste</loc><xhtml:link rel="alternate" hreflang="hi" href="/hi/sell-waste"/></url>
+</urlset>

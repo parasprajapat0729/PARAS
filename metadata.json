@@ -1,0 +1,6 @@
+{
+  "name": "AVITAAS Recycling Hub",
+  "description": "Bilingual corporate platform, B2B supplier portal, and procurement management system for AVITAAS Recycling Hub Private Limited — industrial e-waste, telecom scrap, PCB, cable, and plastic recycling in Haryana, India.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
