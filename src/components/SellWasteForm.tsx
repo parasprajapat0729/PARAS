@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { CheckCircle2, ArrowRight } from 'lucide-react';
+import { CheckCircle2, ArrowRight, Mail } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
-import { INDIAN_STATES, WASTE_CATEGORIES } from '../data/siteData';
+import { COMPANY_INFO, INDIAN_STATES, WASTE_CATEGORIES } from '../data/siteData';
 import { submitPublicEnquiry } from '../lib/firestoreHelpers';
 
 interface SellWasteFormProps {
@@ -30,6 +30,8 @@ export const SellWasteForm: React.FC<SellWasteFormProps> = ({
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [submittedRef, setSubmittedRef] = useState<string | null>(null);
+  const [emailSent, setEmailSent] = useState(false);
+  const [fallbackMailto, setFallbackMailto] = useState<string | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -47,7 +49,7 @@ export const SellWasteForm: React.FC<SellWasteFormProps> = ({
 
     setSubmitting(true);
     try {
-      const id = await submitPublicEnquiry({
+      const result = await submitPublicEnquiry({
         enquiryType,
         companyName,
         contactName,
@@ -61,7 +63,33 @@ export const SellWasteForm: React.FC<SellWasteFormProps> = ({
         message,
         language: lang,
       });
-      setSubmittedRef(id);
+
+      const mailSubject = encodeURIComponent(
+        `[AVITAAS] ${enquiryType === 'sell_waste' ? `Sell Material - ${category}` : 'Business Enquiry'} (${result.id})`
+      );
+      const mailBody = encodeURIComponent(
+        [
+          `Reference ID: ${result.id}`,
+          companyName ? `Company: ${companyName}` : null,
+          `Contact Person: ${contactName}`,
+          `Email: ${email}`,
+          `Phone: ${phone}`,
+          city || stateName ? `Location: ${[city, stateName].filter(Boolean).join(', ')}` : null,
+          enquiryType === 'sell_waste' ? `Category: ${category}` : null,
+          enquiryType === 'sell_waste' && estimatedQuantity
+            ? `Approx. Quantity: ${estimatedQuantity} ${unit}`
+            : null,
+          '',
+          `Details: ${message}`,
+        ]
+          .filter((line): line is string => line !== null)
+          .join('\n')
+      );
+      const [primaryTo, ...ccList] = COMPANY_INFO.notificationEmails;
+      const ccParam = ccList.length > 0 ? `&cc=${encodeURIComponent(ccList.join(','))}` : '';
+      setFallbackMailto(`mailto:${primaryTo}?subject=${mailSubject}${ccParam}&body=${mailBody}`);
+      setEmailSent(result.emailSent);
+      setSubmittedRef(result.id);
       setCompanyName('');
       setContactName('');
       setEmail('');
@@ -92,14 +120,35 @@ export const SellWasteForm: React.FC<SellWasteFormProps> = ({
             <p className="mt-3 text-xs font-mono text-emerald-900">
               {pick('Reference ID:', 'संदर्भ संख्या:')} {submittedRef}
             </p>
+            {emailSent && (
+              <p className="mt-1.5 text-xs text-emerald-800">
+                {pick(
+                  'An email alert has been dispatched to the AVITAAS procurement team.',
+                  'अवितास खरीद टीम को ईमेल सूचना भेज दी गई है।'
+                )}
+              </p>
+            )}
             <div className="mt-6 flex flex-wrap items-center gap-4">
               <button
                 type="button"
-                onClick={() => setSubmittedRef(null)}
+                onClick={() => {
+                  setSubmittedRef(null);
+                  setEmailSent(false);
+                  setFallbackMailto(null);
+                }}
                 className="px-4 py-2 text-sm font-semibold text-white bg-emerald-900 hover:bg-emerald-800 rounded-lg transition-colors"
               >
                 {pick('Submit Another Enquiry', 'नई पूछताछ भेजें')}
               </button>
+              {!emailSent && fallbackMailto && (
+                <a
+                  href={fallbackMailto}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold text-emerald-900 bg-white border border-emerald-300 hover:bg-emerald-50 rounded-lg transition-colors"
+                >
+                  <Mail className="w-4 h-4" />
+                  <span>{pick('Send Copy via Email App', 'ईमेल ऐप से प्रति भेजें')}</span>
+                </a>
+              )}
               <Link
                 to="/supplier"
                 className="inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-900 hover:text-emerald-700"

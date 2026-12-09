@@ -8,6 +8,7 @@ import {
   createNotification,
   generateOfferCode,
   makeDocId,
+  notifyEnquiryByEmail,
 } from '../../lib/firestoreHelpers';
 import { MeasurementUnit, OfferLineItem, SupplierProfile } from '../../types';
 
@@ -202,6 +203,28 @@ export const SupplierOfferForm: React.FC<SupplierOfferFormProps> = ({
           messageHi: `${supplier.companyName} ने ${supplier.city}, ${supplier.state} से ${primaryItem.category} ऑफर सबमिट किया।`,
           type: 'offer_submitted',
           relatedId: id,
+        });
+
+        await notifyEnquiryByEmail({
+          enquiryType: 'supplier_offer',
+          referenceId: offerCode,
+          companyName: supplier.companyName,
+          contactName: contactPerson,
+          email: userEmail || supplier.email,
+          phone: contactPhone || supplier.mobile,
+          state: supplier.state,
+          city: supplier.city,
+          category: primaryItem.category,
+          estimatedQuantity: String(Number(totalQty.toFixed(2))),
+          unit: primaryItem.unit,
+          message: [
+            summaryDescription,
+            `Pickup Location: ${pickupLocation}`,
+            `Available Date: ${availableDate}`,
+            remarks ? `Remarks: ${remarks}` : null,
+          ]
+            .filter(Boolean)
+            .join('\n'),
         });
       }
 

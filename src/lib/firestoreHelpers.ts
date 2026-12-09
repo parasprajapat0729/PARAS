@@ -105,6 +105,36 @@ export async function createNotification(params: {
   }
 }
 
+export async function notifyEnquiryByEmail(payload: {
+  enquiryType: 'sell_waste' | 'contact' | 'career' | 'supplier_offer';
+  referenceId: string;
+  companyName?: string;
+  contactName: string;
+  email: string;
+  phone: string;
+  state?: string;
+  city?: string;
+  category?: string;
+  estimatedQuantity?: string;
+  unit?: string;
+  message: string;
+}): Promise<{ emailSent: boolean }> {
+  try {
+    const resp = await fetch('/api/enquiries/notify', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    if (!resp.ok) {
+      return { emailSent: false };
+    }
+    const data = (await resp.json()) as { emailSent?: boolean };
+    return { emailSent: Boolean(data.emailSent) };
+  } catch {
+    return { emailSent: false };
+  }
+}
+
 export async function submitPublicEnquiry(input: {
   enquiryType: 'sell_waste' | 'contact' | 'career';
   companyName?: string;
@@ -141,7 +171,21 @@ export async function submitPublicEnquiry(input: {
 
   try {
     await setDoc(doc(db, 'enquiries', id), payload);
-    return id;
+    const emailResult = await notifyEnquiryByEmail({
+      enquiryType: input.enquiryType,
+      referenceId: id,
+      companyName: input.companyName,
+      contactName: input.contactName,
+      email: input.email,
+      phone: input.phone,
+      state: input.state,
+      city: input.city,
+      category: input.category,
+      estimatedQuantity: input.estimatedQuantity,
+      unit: input.unit,
+      message: input.message,
+    });
+    return { id, emailSent: emailResult.emailSent };
   } catch (err) {
     handleFirestoreError(err, OperationType.CREATE, path);
   }

@@ -21,6 +21,7 @@ export const COMPANY_INFO = {
   procurementPhone: '+91 9091555551',
   email: 'avitaasrecyclinghub@gmail.com',
   complianceEmail: 'avitaasrecyclinghub@gmail.com',
+  notificationEmails: ['avitaasrecyclinghub@gmail.com', 'pkumar.75036@gmail.com'],
   mapEmbedUrl:
     'https://www.openstreetmap.org/export/embed.html?bbox=76.95%2C30.18%2C77.12%2C30.28&layer=mapnik&marker=30.23%2C77.04',
 };
