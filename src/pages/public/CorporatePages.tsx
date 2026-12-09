@@ -12,8 +12,11 @@ import {
   COMPANY_INFO,
   DEFAULT_CERTIFICATES,
   ERP_API_ENDPOINTS,
+  EWASTE_HAZARDS,
+  EWASTE_LIFECYCLE_STEPS,
+  EWASTE_RECOVERABLE_RESOURCES,
   IMAGES,
-  PROCESSING_CAPACITIES,
+  PROCESSING_STREAMS,
   SERVICES,
   WASTE_CATEGORIES,
 } from '../../data/siteData';
@@ -335,6 +338,54 @@ export const ServiceDetailPage: React.FC = () => {
                 </p>
               </div>
             </div>
+
+            {/* Extra E-Waste Technical Breakdown on E-Waste Services */}
+            {(service.slug === 'e-waste-recycling' || service.slug === 'e-waste-refurbishment') && (
+              <div className="space-y-6 pt-6 border-t border-slate-200">
+                <div>
+                  <h3 className="text-lg font-bold text-slate-900">
+                    {pick(
+                      'Hazardous Substances Safely Contained During E-Waste Processing',
+                      'ई-वेस्ट प्रोसेसिंग के दौरान सुरक्षित रूप से अलग किए जाने वाले हानिकारक तत्व'
+                    )}
+                  </h3>
+                  <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    {EWASTE_HAZARDS.map((h) => (
+                      <div key={h.element} className="p-4 bg-slate-50 border border-slate-200 rounded-lg">
+                        <p className="text-sm font-bold text-slate-900">{h.element}</p>
+                        <p className="mt-1 text-xs font-medium text-emerald-900">
+                          {pick(h.sourceEn, h.sourceHi)}
+                        </p>
+                        <p className="mt-1.5 text-xs text-slate-600 leading-relaxed">
+                          {pick(h.riskEn, h.riskHi)}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div>
+                  <h3 className="text-lg font-bold text-slate-900">
+                    {pick(
+                      'Secondary Raw Materials Recovered',
+                      'पुनर्प्राप्त द्वितीयक कच्चा माल'
+                    )}
+                  </h3>
+                  <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    {EWASTE_RECOVERABLE_RESOURCES.map((r) => (
+                      <div key={r.materialEn} className="p-4 bg-white border border-slate-200 rounded-lg">
+                        <p className="text-sm font-bold text-emerald-950">
+                          {pick(r.materialEn, r.materialHi)}
+                        </p>
+                        <p className="mt-1.5 text-xs text-slate-600 leading-relaxed">
+                          {pick(r.sourceEn, r.sourceHi)}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
 
           <div className="lg:col-span-5">
@@ -496,6 +547,36 @@ export const WasteCategoriesPage: React.FC = () => {
           ))}
         </div>
       </section>
+      {/* E-Waste Lifecycle & Rules Overview */}
+      <section className="py-16 bg-white border-t border-slate-200">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <h2 className="text-2xl font-bold text-slate-900">
+            {pick(
+              'Responsible E-Waste Handling Under India’s E-Waste (Management) Rules, 2022',
+              'ई-वेस्ट (प्रबंधन) नियम, 2022 के अंतर्गत जिम्मेदार ई-वेस्ट प्रबंधन'
+            )}
+          </h2>
+          <p className="mt-3 text-sm text-slate-600 max-w-3xl leading-relaxed">
+            {pick(
+              'Bulk consumers—including IT parks, corporate offices, banks, hospitals, telecom operators, educational institutions, and manufacturers—are required to channel end-of-life electronics strictly through authorized recyclers. AVITAAS manages end-to-end documentation, data destruction, and safe material recovery.',
+              'कॉर्पोरेट ऑफिस, आईटी पार्क, बैंक, अस्पताल, टेलीकॉम ऑपरेटर और कारखानों को अपना इलेक्ट्रॉनिक अपशिष्ट केवल अधिकृत रीसाइक्लर्स को सौंपना आवश्यक है। अवितास संपूर्ण दस्तावेज़ीकरण, डेटा सुरक्षा और सुरक्षित सामग्री रिकवरी सुनिश्चित करता है।'
+            )}
+          </p>
+          <div className="mt-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {EWASTE_LIFECYCLE_STEPS.map((st) => (
+              <div key={st.step} className="p-5 bg-slate-50 border border-slate-200 rounded-xl">
+                <p className="text-xs font-mono font-bold text-emerald-800">{st.step}</p>
+                <h3 className="mt-1.5 text-sm font-bold text-slate-900">
+                  {pick(st.titleEn, st.titleHi)}
+                </h3>
+                <p className="mt-2 text-xs text-slate-600 leading-relaxed">
+                  {pick(st.descEn, st.descHi)}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
     </PublicLayout>
   );
 };
@@ -511,8 +592,8 @@ export const InfrastructurePage: React.FC = () => {
       <SeoHead
         title={pick('Our Infrastructure — AVITAAS Recycling Hub Ambala', 'हमारा बुनियादी ढांचा — अवितास')}
         description={pick(
-          'Explore AVITAAS Ambala facility capacities: 4,750 MT/mo E-Waste Recycling, 250 MT/mo Refurbishment, 500 MT/mo Plastic, 500 MT/mo Cable Processing, and ERP-ready operations.',
-          'अंबाला स्थित अवितास संयंत्र की औद्योगिक क्षमता और तकनीक देखें।'
+          'Explore AVITAAS Ambala facility infrastructure: E-Waste Recycling, Refurbishment, Plastic Recycling, Cable & Wire Processing, and ERP-ready operations.',
+          'अंबाला स्थित अवितास संयंत्र का औद्योगिक बुनियादी ढांचा और तकनीक देखें।'
         )}
       />
 
@@ -534,19 +615,17 @@ export const InfrastructurePage: React.FC = () => {
       <section className="py-16 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-14">
-            {PROCESSING_CAPACITIES.map((cap) => (
-              <div key={cap.id} className="p-6 bg-slate-50 border border-slate-200 rounded-xl">
-                <p className="text-xs font-medium text-slate-500">
-                  {pick(cap.categoryEn, cap.categoryHi)}
-                </p>
-                <p className="mt-2 text-3xl font-bold font-mono tabular-nums text-emerald-950">
-                  {cap.value}
+            {PROCESSING_STREAMS.map((stream) => (
+              <div key={stream.id} className="p-6 bg-slate-50 border border-slate-200 rounded-xl">
+                <p className="text-xs font-mono text-emerald-800">{stream.index}</p>
+                <p className="mt-2 text-lg font-bold text-slate-900">
+                  {pick(stream.categoryEn, stream.categoryHi)}
                 </p>
                 <p className="text-xs font-semibold text-emerald-800 mt-1">
-                  {pick(cap.unitEn, cap.unitHi)}
+                  {pick(stream.highlightEn, stream.highlightHi)}
                 </p>
-                <p className="mt-3 text-xs text-slate-600">
-                  {pick(cap.annualNoteEn, cap.annualNoteHi)}
+                <p className="mt-3 text-xs text-slate-600 leading-relaxed">
+                  {pick(stream.scopeEn, stream.scopeHi)}
                 </p>
               </div>
             ))}
@@ -572,14 +651,14 @@ export const InfrastructurePage: React.FC = () => {
                 img: IMAGES.cable,
                 titleEn: 'Dry Cable & Wire Granulation System',
                 titleHi: 'ड्राई केबल एवं वायर ग्रैनुलेशन सिस्टम',
-                descEn: '500 MT/month automated wire granulator and fluid-bed air table separating bright copper and aluminium granules from PVC/XLPE insulation.',
-                descHi: '500 मीट्रिक टन/माह क्षमता वाला स्वचालित ग्रैनुलेटर जो शुद्ध तांबा और एल्युमिनियम अलग करता है।',
+                descEn: 'Automated wire granulator and fluid-bed air table separating bright copper and aluminium granules from PVC/XLPE insulation without open burning.',
+                descHi: 'स्वचालित ग्रैनुलेटर और एयर टेबल जो बिना जलाए शुद्ध तांबा और एल्युमिनियम को इन्सुलेशन से अलग करता है।',
               },
               {
                 img: IMAGES.plastic,
                 titleEn: 'Polymer Washing, Sorting & Pelletizing Line',
                 titleHi: 'पॉलिमर वॉशिंग एवं पेलेटाइजिंग लाइन',
-                descEn: '500 MT/month closed-loop wash and extrusion line converting dismantled ABS, HIPS, and PC electronic housings into reusable industrial pellets.',
+                descEn: 'Closed-loop wash and extrusion line converting dismantled ABS, HIPS, and PC electronic housings into clean, reusable industrial pellets.',
                 descHi: 'इलेक्ट्रॉनिक उपकरणों के प्लास्टिक को उच्च-गुणवत्ता वाले औद्योगिक पेलेट्स में बदलने की समर्पित लाइन।',
               },
             ].map((block) => (
@@ -743,11 +822,8 @@ export const CompliancePage: React.FC = () => {
                   <p className="mt-0.5 font-medium text-slate-800">{cert.authority}</p>
                 </div>
                 <div>
-                  <p className="text-slate-500">{pick('Reference & Validity', 'प्रमाण-पत्र संख्या व वैधता')}</p>
+                  <p className="text-slate-500">{pick('Certificate / Standard', 'प्रमाण-पत्र / मानक')}</p>
                   <p className="mt-0.5 font-mono text-slate-800">{cert.certificateNumber}</p>
-                  <p className="font-mono text-emerald-800">
-                    {cert.issueDate} → {cert.validUntil}
-                  </p>
                 </div>
               </div>
             </div>
@@ -779,8 +855,8 @@ export const SustainabilityPage: React.FC = () => {
           <p className="text-xs font-semibold text-emerald-300">{t('navSustainability')}</p>
           <h1 className="mt-2 text-3xl sm:text-5xl font-extrabold tracking-tight max-w-3xl">
             {pick(
-              'Measurable Environmental Stewardship Across Every Metric Ton',
-              'प्रत्येक मीट्रिक टन में मापने योग्य पर्यावरण संरक्षण'
+              'Responsible Environmental Stewardship Across Every Recycling Lot',
+              'प्रत्येक रीसाइक्लिंग लॉट में जिम्मेदार पर्यावरण संरक्षण'
             )}
           </h1>
           <p className="mt-5 text-base text-emerald-100/85 max-w-2xl leading-relaxed">
@@ -792,21 +868,27 @@ export const SustainabilityPage: React.FC = () => {
 
           <div className="mt-12 grid grid-cols-1 sm:grid-cols-3 gap-8 pt-10 border-t border-emerald-800">
             <div>
-              <p className="text-4xl font-extrabold font-mono tabular-nums text-emerald-300">96%</p>
-              <p className="mt-2 text-sm text-emerald-100">
-                {pick('Target Secondary Material Recovery Rate across IT & Telecom Lots', 'आईटी और टेलीकॉम लॉट से द्वितीयक सामग्री रिकवरी लक्ष्य')}
+              <p className="text-lg font-bold text-emerald-300">
+                {pick('Zero Open Burning', 'शून्य खुला दहन')}
+              </p>
+              <p className="mt-2 text-sm text-emerald-100/85">
+                {pick('Dry mechanical separation and dust-controlled air tables across all processing lines.', 'सभी प्रोसेसिंग लाइनों में ड्राई मैकेनिकल सेपरेशन और धूल-नियंत्रित सिस्टम।')}
               </p>
             </div>
             <div>
-              <p className="text-4xl font-extrabold font-mono tabular-nums text-emerald-300">0%</p>
-              <p className="mt-2 text-sm text-emerald-100">
-                {pick('Open Burning or Uncontrolled Acid Leaching across all Plant Lines', 'खुले में जलाने या अनियंत्रित रासायनिक प्रक्रिया का पूर्ण निषेध')}
+              <p className="text-lg font-bold text-emerald-300">
+                {pick('Safe Hazardous Isolation', 'हानिकारक तत्वों का सुरक्षित पृथक्करण')}
+              </p>
+              <p className="mt-2 text-sm text-emerald-100/85">
+                {pick('Batteries, leaded glass, capacitors, and mercury lamps isolated before shredding.', 'श्रेडिंग से पहले बैटरी, कैपेसिटर और पारा युक्त घटकों का सुरक्षित पृथक्करण।')}
               </p>
             </div>
             <div>
-              <p className="text-4xl font-extrabold font-mono tabular-nums text-emerald-300">100%</p>
-              <p className="mt-2 text-sm text-emerald-100">
-                {pick('Traceable Digital Chain-of-Custody & Weighment Documentation', 'डिजिटल चेन-ऑफ-कस्टडी और वेमेंट दस्तावेज़ीकरण')}
+              <p className="text-lg font-bold text-emerald-300">
+                {pick('Full Traceability', 'संपूर्ण पारदर्शिता')}
+              </p>
+              <p className="mt-2 text-sm text-emerald-100/85">
+                {pick('Digital chain-of-custody, weighment slips, and EPR-ready compliance documentation.', 'डिजिटल चेन-ऑफ-कस्टडी, वेमेंट स्लिप और ईपीआर-अनुरूप दस्तावेज़ीकरण।')}
               </p>
             </div>
           </div>
@@ -1023,17 +1105,29 @@ export const ContactPage: React.FC = () => {
               <div className="flex items-start gap-3">
                 <Phone className="w-5 h-5 text-emerald-800 shrink-0 mt-0.5" />
                 <div>
-                  <p className="font-mono text-slate-900">{COMPANY_INFO.phone}</p>
-                  <p className="font-mono text-xs text-slate-500">
-                    {pick('Procurement Hotline:', 'खरीद हेल्पलाइन:')} {COMPANY_INFO.procurementPhone}
+                  <a
+                    href={`tel:${COMPANY_INFO.phoneTel}`}
+                    className="font-mono text-slate-900 hover:text-emerald-800 transition-colors"
+                  >
+                    {COMPANY_INFO.phone}
+                  </a>
+                  <p className="text-xs text-slate-500">
+                    {pick('Procurement & Support Hotline', 'खरीद एवं सहायता हेल्पलाइन')}
                   </p>
                 </div>
               </div>
               <div className="flex items-start gap-3">
                 <Mail className="w-5 h-5 text-emerald-800 shrink-0 mt-0.5" />
                 <div>
-                  <p className="font-mono text-slate-900">{COMPANY_INFO.email}</p>
-                  <p className="font-mono text-xs text-slate-500">{COMPANY_INFO.complianceEmail}</p>
+                  <a
+                    href={`mailto:${COMPANY_INFO.email}`}
+                    className="font-mono text-slate-900 hover:text-emerald-800 transition-colors"
+                  >
+                    {COMPANY_INFO.email}
+                  </a>
+                  <p className="text-xs text-slate-500">
+                    {pick('Business Enquiries & Compliance', 'व्यावसायिक पूछताछ एवं अनुपालन')}
+                  </p>
                 </div>
               </div>
             </div>

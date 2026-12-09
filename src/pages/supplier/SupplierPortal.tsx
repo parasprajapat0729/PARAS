@@ -572,8 +572,12 @@ export const SupplierPortal: React.FC = () => {
           description="Secure B2B Supplier Login & Registration for AVITAAS Recycling Hub Private Limited."
         />
         <header className="bg-white border-b border-slate-200 px-6 h-16 flex items-center justify-between">
-          <Link to={`/${lang}`} className="text-xl font-extrabold tracking-tight text-emerald-950">
-            AVITAAS
+          <Link to={`/${lang}`} className="inline-flex items-center">
+            <img
+              src={COMPANY_INFO.logo}
+              alt="AVITAAS Recycling Hub"
+              className="h-11 w-auto object-contain mix-blend-multiply"
+            />
           </Link>
           <div className="flex items-center gap-4 text-sm">
             <Link to={`/${lang}`} className="text-slate-600 hover:text-emerald-900">
@@ -655,9 +659,13 @@ export const SupplierPortal: React.FC = () => {
 
       {/* Sidebar */}
       <aside className="w-full lg:w-64 bg-slate-950 text-slate-300 shrink-0 flex flex-col border-r border-slate-800">
-        <div className="h-16 px-5 flex items-center justify-between border-b border-slate-800">
-          <Link to={`/${lang}`} className="text-lg font-extrabold tracking-tight text-white">
-            AVITAAS
+        <div className="h-16 px-4 flex items-center justify-between border-b border-slate-800">
+          <Link to={`/${lang}`} className="inline-flex items-center bg-white rounded-md px-2 py-1">
+            <img
+              src={COMPANY_INFO.logo}
+              alt="AVITAAS Recycling Hub"
+              className="h-8 w-auto object-contain"
+            />
           </Link>
           <span className="text-[11px] font-mono text-emerald-400">SUPPLIER</span>
         </div>
@@ -1789,8 +1797,22 @@ export const SupplierPortal: React.FC = () => {
                 <p className="text-xs text-slate-600">
                   Need assistance with KYC approval, weighment reconciliation, or pickup scheduling? Reach our Ambala procurement office:
                 </p>
-                <p className="font-mono text-xs text-slate-900">{COMPANY_INFO.procurementPhone}</p>
-                <p className="font-mono text-xs text-slate-900">{COMPANY_INFO.email}</p>
+                <p>
+                  <a
+                    href={`tel:${COMPANY_INFO.phoneTel}`}
+                    className="font-mono text-xs text-slate-900 hover:text-emerald-800"
+                  >
+                    {COMPANY_INFO.phone}
+                  </a>
+                </p>
+                <p>
+                  <a
+                    href={`mailto:${COMPANY_INFO.email}`}
+                    className="font-mono text-xs text-slate-900 hover:text-emerald-800"
+                  >
+                    {COMPANY_INFO.email}
+                  </a>
+                </p>
                 <p className="text-xs text-slate-500">{COMPANY_INFO.addressEn}</p>
               </div>
               <div className="lg:col-span-7 bg-white border border-slate-200 rounded-xl p-6">

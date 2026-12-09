@@ -73,8 +73,8 @@ export const AdminCmsAndReports: React.FC<AdminCmsAndReportsProps> = ({
   );
   const [announcementEn, setAnnouncementEn] = useState('');
   const [announcementHi, setAnnouncementHi] = useState('');
-  const [contactPhone, setContactPhone] = useState('+91 171 284 7200');
-  const [contactEmail, setContactEmail] = useState('procurement@avitaasrecycling.in');
+  const [contactPhone, setContactPhone] = useState('+91 9091555551');
+  const [contactEmail, setContactEmail] = useState('avitaasrecyclinghub@gmail.com');
   const [seoTitleEn, setSeoTitleEn] = useState(
     'AVITAAS Recycling Hub — Industrial E-Waste Recycling Company in India'
   );
@@ -462,19 +462,9 @@ export const AdminCmsAndReports: React.FC<AdminCmsAndReportsProps> = ({
                 ))}
               </select>
             </div>
-            <div className="grid grid-cols-2 gap-2">
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">Issue Date</label>
-                <input type="date" value={certIssueDate} onChange={(e) => setCertIssueDate(e.target.value)} className="w-full px-2 py-2 text-xs font-mono bg-white border border-slate-300 rounded-lg" />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">Valid Until *</label>
-                <input type="date" required value={certValidUntil} onChange={(e) => setCertValidUntil(e.target.value)} className="w-full px-2 py-2 text-xs font-mono bg-white border border-slate-300 rounded-lg" />
-              </div>
-            </div>
             <div className="md:col-span-2">
               <label className="block text-xs font-semibold text-slate-700 mb-1">Scope Summary (EN) *</label>
-              <input type="text" required value={certScopeEn} onChange={(e) => setCertScopeEn(e.target.value)} placeholder="Approved scope and authorized capacity reference..." className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg" />
+              <input type="text" required value={certScopeEn} onChange={(e) => setCertScopeEn(e.target.value)} placeholder="Approved scope and certification details..." className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg" />
             </div>
             <div className="flex items-end">
               <button type="submit" disabled={savingCert} className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-emerald-900 hover:bg-emerald-800 rounded-lg">
@@ -487,7 +477,7 @@ export const AdminCmsAndReports: React.FC<AdminCmsAndReportsProps> = ({
           <div className="divide-y divide-slate-200">
             {certificates.length === 0 ? (
               <p className="text-xs text-slate-500 py-4">
-                No custom Firestore certificates uploaded yet (default regulatory certificates are displayed publicly until you add records here).
+                No custom Firestore certificates uploaded yet (default regulatory and ISO 9001, 14001, 45001, 27001 &amp; 50001 certificates are displayed publicly until you add records here).
               </p>
             ) : (
               certificates.map((cert) => (
@@ -495,7 +485,7 @@ export const AdminCmsAndReports: React.FC<AdminCmsAndReportsProps> = ({
                   <div>
                     <p className="text-sm font-semibold text-slate-900">{cert.titleEn}</p>
                     <p className="text-xs font-mono text-slate-500">
-                      {cert.certificateNumber} · {cert.authority} · Valid thru {cert.validUntil}
+                      {cert.certificateNumber} · {cert.authority}
                     </p>
                   </div>
                   <button

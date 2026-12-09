@@ -31,9 +31,12 @@ export const TRANSLATIONS: Record<Language, Record<string, string>> = {
     sectionServicesTitle: 'Our Recycling & Recovery Services',
     sectionServicesSub:
       'Dedicated processing lines backed by transparent weighment, regulatory traceability, and high-yield recovery.',
-    sectionCapacityTitle: 'Approved Processing Capacities',
+    sectionCapacityTitle: 'Dedicated Recycling & Processing Streams',
     sectionCapacityNote:
-      'Displayed operational capacities are subject to verification against applicable Consent to Operate (CTO) and approved operating scope.',
+      'Integrated industrial lines operated at our Ambala, Haryana facility under applicable CPCB / HSPCB regulatory authorisations.',
+    sectionEwasteTitle: 'Understanding E-Waste & Why Responsible Recycling Matters',
+    sectionEwasteSub:
+      'Electronic waste (WEEE) is one of the fastest-growing waste streams in India. Proper scientific recycling protects human health, secures enterprise data, and recovers vital metals back into domestic industry.',
     sectionWasteTitle: 'Waste Categories We Accept',
     sectionWasteSub:
       'Structured B2B procurement across IT hardware, telecom networks, circuit boards, cables, engineering plastics, and authorized industrial streams.',
@@ -122,9 +125,12 @@ export const TRANSLATIONS: Record<Language, Record<string, string>> = {
     sectionServicesTitle: 'हमारी रीसाइक्लिंग एवं रिकवरी सेवाएं',
     sectionServicesSub:
       'पारदर्शी तौल, विनियामक अनुपालन और उच्च-दक्षता धातु रिकवरी से युक्त समर्पित प्रोसेसिंग लाइनें।',
-    sectionCapacityTitle: 'अनुमोदित प्रोसेसिंग क्षमता',
+    sectionCapacityTitle: 'समर्पित रीसाइक्लिंग एवं प्रोसेसिंग लाइनें',
     sectionCapacityNote:
-      'प्रदर्शित क्षमताएं लागू संचालन सहमति (CTO) और अनुमोदित कार्यक्षेत्र के सत्यापन के अधीन हैं।',
+      'अंबाला, हरियाणा स्थित हमारे संयंत्र में लागू सीपीसीबी / एचएसपीसीबी प्राधिकरणों के अंतर्गत संचालित एकीकृत औद्योगिक लाइनें।',
+    sectionEwasteTitle: 'ई-वेस्ट क्या है और जिम्मेदार रीसाइक्लिंग क्यों आवश्यक है',
+    sectionEwasteSub:
+      'इलेक्ट्रॉनिक अपशिष्ट (E-Waste) भारत में सबसे तेजी से बढ़ने वाली अपशिष्ट श्रेणी है। वैज्ञानिक रीसाइक्लिंग मानव स्वास्थ्य की रक्षा करती है, कॉर्पोरेट डेटा सुरक्षित रखती है और मूल्यवान धातुओं को उद्योग में वापस लौटाती है।',
     sectionWasteTitle: 'हम कौन सा अपशिष्ट स्वीकार करते हैं',
     sectionWasteSub:
       'आईटी हार्डवेयर, टेलीकॉम उपकरण, सर्किट बोर्ड, केबल, इंजीनियरिंग प्लास्टिक और अधिकृत औद्योगिक अपशिष्ट की संरचित बी2बी खरीद।',

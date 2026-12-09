@@ -21,13 +21,18 @@ export const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children
     <div className="min-h-screen flex flex-col bg-white text-slate-900">
       {/* Clean 3-Zone Top Bar */}
       <header className="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-8">
-          {/* Zone 1: Single-line Brand Wordmark */}
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-[72px] flex items-center justify-between gap-8">
+          {/* Zone 1: Brand Logo */}
           <Link
             to={localizePath('/')}
-            className="text-xl font-extrabold tracking-tight text-emerald-950 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 rounded"
+            aria-label="AVITAAS Recycling Hub Home"
+            className="inline-flex items-center shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 rounded"
           >
-            AVITAAS
+            <img
+              src={COMPANY_INFO.logo}
+              alt="AVITAAS Recycling Hub"
+              className="h-12 w-auto object-contain mix-blend-multiply"
+            />
           </Link>
 
           {/* Zone 2: Concise Single-Line Navigation */}
@@ -243,17 +248,39 @@ export const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
             <div>
-              <Link to={localizePath('/')} className="text-xl font-extrabold tracking-tight text-white">
-                AVITAAS
+              <Link
+                to={localizePath('/')}
+                aria-label="AVITAAS Recycling Hub Home"
+                className="inline-flex items-center bg-white rounded-lg px-3 py-1.5"
+              >
+                <img
+                  src={COMPANY_INFO.logo}
+                  alt="AVITAAS Recycling Hub"
+                  className="h-11 w-auto object-contain"
+                />
               </Link>
-              <p className="mt-2 text-xs font-medium text-emerald-400">
+              <p className="mt-3 text-xs font-medium text-emerald-400">
                 {pick(COMPANY_INFO.legalNameEn, COMPANY_INFO.legalNameHi)}
               </p>
               <p className="mt-4 text-sm text-slate-400 leading-relaxed">{t('footerIntro')}</p>
               <div className="mt-5 space-y-1.5 text-xs text-slate-400">
                 <p>{pick(COMPANY_INFO.addressEn, COMPANY_INFO.addressHi)}</p>
-                <p className="font-mono text-slate-300">{COMPANY_INFO.phone}</p>
-                <p className="font-mono text-slate-300">{COMPANY_INFO.email}</p>
+                <p>
+                  <a
+                    href={`tel:${COMPANY_INFO.phoneTel}`}
+                    className="font-mono text-slate-300 hover:text-emerald-400 transition-colors"
+                  >
+                    {COMPANY_INFO.phone}
+                  </a>
+                </p>
+                <p>
+                  <a
+                    href={`mailto:${COMPANY_INFO.email}`}
+                    className="font-mono text-slate-300 hover:text-emerald-400 transition-colors"
+                  >
+                    {COMPANY_INFO.email}
+                  </a>
+                </p>
               </div>
             </div>
 

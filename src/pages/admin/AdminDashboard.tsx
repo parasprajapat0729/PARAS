@@ -535,6 +535,13 @@ export const AdminDashboard: React.FC = () => {
           description="Authorized internal management console for AVITAAS Recycling Hub Private Limited."
         />
         <div className="max-w-md w-full bg-slate-900 border border-slate-800 rounded-xl p-8">
+          <div className="mb-4 inline-flex items-center bg-white rounded-lg px-3 py-1.5">
+            <img
+              src={COMPANY_INFO.logo}
+              alt="AVITAAS Recycling Hub"
+              className="h-10 w-auto object-contain"
+            />
+          </div>
           <p className="text-xs font-mono text-emerald-400">AVITAAS INTERNAL MANAGEMENT</p>
           <h1 className="mt-2 text-2xl font-extrabold">Admin Dashboard Sign-In</h1>
           <p className="mt-2 text-sm text-slate-400">
@@ -630,9 +637,13 @@ export const AdminDashboard: React.FC = () => {
       />
 
       <aside className="w-full lg:w-64 bg-slate-950 text-slate-300 shrink-0 flex flex-col border-r border-slate-800">
-        <div className="h-16 px-5 flex items-center justify-between border-b border-slate-800">
-          <Link to={`/${lang}`} className="text-lg font-extrabold tracking-tight text-white">
-            AVITAAS
+        <div className="h-16 px-4 flex items-center justify-between border-b border-slate-800">
+          <Link to={`/${lang}`} className="inline-flex items-center bg-white rounded-md px-2 py-1">
+            <img
+              src={COMPANY_INFO.logo}
+              alt="AVITAAS Recycling Hub"
+              className="h-8 w-auto object-contain"
+            />
           </Link>
           <span className="text-[11px] font-mono text-emerald-400">ADMIN</span>
         </div>
