@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import { AiChatbot } from './components/AiChatbot';
 import { AuthProvider } from './context/AuthContext';
 import { LanguageProvider } from './context/LanguageContext';
 import { HomePage } from './pages/public/HomePage';
@@ -68,6 +69,7 @@ export default function App() {
         <AuthProvider>
           <LanguageProvider>
             <AppRoutes />
+            <AiChatbot />
           </LanguageProvider>
         </AuthProvider>
       </BrowserRouter>

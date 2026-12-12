@@ -5,6 +5,7 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import nodemailer from 'nodemailer';
+import { GoogleGenAI, ThinkingLevel } from '@google/genai';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -19,23 +20,90 @@ const DEFAULT_RECIPIENTS = [
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-// In-memory rate limiter (10 notification requests per 15 min per IP)
+// In-memory rate limiters
 const rateBuckets = new Map<string, { count: number; resetAt: number }>();
+const chatRateBuckets = new Map<string, { count: number; resetAt: number }>();
 const RATE_LIMIT_MAX = 10;
+const CHAT_RATE_LIMIT_MAX = 25;
 const RATE_LIMIT_WINDOW_MS = 15 * 60 * 1000;
 
-function isRateLimited(ip: string): boolean {
+function checkRateLimit(
+  buckets: Map<string, { count: number; resetAt: number }>,
+  ip: string,
+  maxRequests: number
+): boolean {
   const now = Date.now();
-  const entry = rateBuckets.get(ip);
+  const entry = buckets.get(ip);
   if (!entry || entry.resetAt <= now) {
-    rateBuckets.set(ip, { count: 1, resetAt: now + RATE_LIMIT_WINDOW_MS });
+    buckets.set(ip, { count: 1, resetAt: now + RATE_LIMIT_WINDOW_MS });
     return false;
   }
-  if (entry.count >= RATE_LIMIT_MAX) {
+  if (entry.count >= maxRequests) {
     return true;
   }
   entry.count += 1;
   return false;
+}
+
+function isRateLimited(ip: string): boolean {
+  return checkRateLimit(rateBuckets, ip, RATE_LIMIT_MAX);
+}
+
+function isChatRateLimited(ip: string): boolean {
+  return checkRateLimit(chatRateBuckets, ip, CHAT_RATE_LIMIT_MAX);
+}
+
+const AVITAAS_CHAT_SYSTEM_INSTRUCTION = `You are the official AI Assistant for AVITAAS RECYCLING HUB PRIVATE LIMITED, an industrial e-waste and waste recycling company in India.
+
+Company Facts (always stay accurate to these details):
+- Company Name: AVITAAS RECYCLING HUB PRIVATE LIMITED
+- Plant & Registered Address: Village Abdulagarh, Tehsil Barara, Ambala, Haryana – 133201, India
+- Phone / Procurement Hotline: +91 9091555551
+- Email: avitaasrecyclinghub@gmail.com
+- Services Offered:
+  1. E-Waste Recycling (dismantling, depollution, shredding, material recovery, EPR documentation)
+  2. E-Waste Refurbishment (IT asset diagnostics, certified data sanitization, component restoration)
+  3. Telecom Equipment Recycling (pan-India procurement of RRU, BBU, BTS, rectifiers, networking gear)
+  4. PCB Recycling (dry mechanical & electrostatic recovery of copper, gold, silver, palladium)
+  5. Cable & Wire Processing (zero-burning dry granulation for bright copper & aluminium granules)
+  6. Plastic Recycling (ABS, HIPS, polycarbonate electronic housing washing, sorting, pelletizing)
+  7. Industrial Waste Management (authorized factory electrical switchgear, motors, OEM rejects)
+- Waste Categories Accepted:
+  - IT Equipment: Servers, laptops, desktops, monitors, printers, computer accessories
+  - Telecom Equipment: RRU, BBU, BTS cabinets, network & telecom devices
+  - Electronic Components: PCBs, motherboards, populated assemblies, ICs
+  - Electrical Waste: Copper & aluminium cables, electric motors, switchgear
+  - Plastic Waste: Eligible recyclable ABS/HIPS/PC electronic housings
+  - Industrial Waste: Authorized manufacturing & decommissioning scrap
+- Certifications & Compliance:
+  - CPCB E-Waste Recycler Registration & EPR Authorisation (aligned with E-Waste Management Rules, 2022)
+  - Haryana State Pollution Control Board (HSPCB) Consent to Operate (CTO) & Consent to Establish (CTE)
+  - Hazardous & Other Wastes Management Authorisation
+  - ISO Certifications: ISO 9001 (Quality), ISO 14001 (Environment), ISO 45001 (OH&S), ISO 27001 (Information Security / Data Destruction), and ISO 50001 (Energy Management)
+- How to Sell Waste / Become a Supplier:
+  - Quick one-time enquiry: Use the "Sell Your Waste" form on the website (/en/sell-waste or /hi/sell-waste)
+  - Regular B2B / Corporate / Telecom suppliers: Register via the "Supplier Portal" (/supplier) to complete KYC, submit multi-item material offers, receive commercial quotations, schedule pickups, and track weighment & payments.
+
+Rules for your responses:
+1. Reply in the same language the visitor uses (English or Hindi; if they ask in Hindi/Hinglish, respond clearly in Hindi or easy-to-read bilingual phrasing).
+2. Keep replies concise, helpful, professional, and easy to scan (short paragraphs or 3-5 brief bullet points, typically under 140 words unless detailed technical e-waste info is asked).
+3. Do NOT mention or invent monthly processing tonnage or recycled quantity numbers (never quote MT/month figures).
+4. Do NOT fabricate commercial scrap buying prices; explain that rates depend on material grade, lot weight, and inspection, and invite the visitor to submit a Sell Your Waste enquiry or call +91 9091555551.
+5. Do not use markdown code blocks or raw HTML.`;
+
+function getGeminiClient(): GoogleGenAI | null {
+  const apiKey = process.env.GEMINI_API_KEY?.trim();
+  if (!apiKey || apiKey === 'MY_GEMINI_API_KEY') {
+    return null;
+  }
+  return new GoogleGenAI({
+    apiKey,
+    httpOptions: {
+      headers: {
+        'User-Agent': 'aistudio-build',
+      },
+    },
+  });
 }
 
 function cleanHeaderValue(value: unknown, maxLen = 180): string {
@@ -219,6 +287,92 @@ async function startServer() {
         ok: true,
         emailSent: false,
         reason: 'smtp_delivery_failed',
+      });
+    }
+  });
+
+  app.post('/api/chat', async (req: Request, res: Response) => {
+    const clientIp =
+      (typeof req.headers['x-forwarded-for'] === 'string'
+        ? req.headers['x-forwarded-for'].split(',')[0].trim()
+        : req.ip) || 'unknown';
+
+    if (isChatRateLimited(clientIp)) {
+      res.status(429).json({
+        error: 'Too many chat messages in a short time. Please wait a few minutes and try again.',
+      });
+      return;
+    }
+
+    const body = req.body && typeof req.body === 'object' ? (req.body as Record<string, unknown>) : null;
+    if (!body || !Array.isArray(body.messages)) {
+      res.status(400).json({ error: 'Invalid chat request.' });
+      return;
+    }
+
+    const rawMessages = body.messages.slice(-14);
+    const contents: { role: 'user' | 'model'; parts: { text: string }[] }[] = [];
+    for (const item of rawMessages) {
+      if (!item || typeof item !== 'object') continue;
+      const rec = item as Record<string, unknown>;
+      const role = rec.role === 'model' ? 'model' : rec.role === 'user' ? 'user' : null;
+      const text = typeof rec.text === 'string' ? rec.text.trim().slice(0, 1200) : '';
+      if (!role || !text) continue;
+      contents.push({ role, parts: [{ text }] });
+    }
+
+    if (contents.length === 0 || contents[contents.length - 1].role !== 'user') {
+      res.status(400).json({ error: 'Please enter a valid message.' });
+      return;
+    }
+
+    const languageHint = body.language === 'hi'
+      ? '\nThe user currently has the website set to Hindi. Prefer Hindi if their query is in Hindi or neutral, otherwise match their message language.'
+      : '\nThe user currently has the website set to English. Match the language of their message.';
+
+    const ai = getGeminiClient();
+    if (!ai) {
+      res.status(503).json({
+        error: 'AI Assistant is temporarily unavailable. Please verify GEMINI_API_KEY in Settings > Secrets, or contact us directly at +91 9091555551.',
+      });
+      return;
+    }
+
+    try {
+      const response = await ai.models.generateContent({
+        model: 'gemini-4-hydrogen',
+        contents,
+        config: {
+          systemInstruction: AVITAAS_CHAT_SYSTEM_INSTRUCTION + languageHint,
+          thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
+        },
+      });
+
+      const reply = (response.text ?? '').trim();
+      if (!reply) {
+        res.status(502).json({
+          error: 'Could not generate a response right now. Please try asking again.',
+        });
+        return;
+      }
+
+      res.status(200).json({ reply });
+    } catch (err) {
+      const errMsg = err instanceof Error ? err.message : 'Upstream AI service error';
+      console.error('Gemini chat API error:', errMsg);
+      const status =
+        errMsg.includes('429') || errMsg.includes('RESOURCE_EXHAUSTED')
+          ? 429
+          : errMsg.includes('403') || errMsg.includes('API_KEY')
+          ? 403
+          : 502;
+      res.status(status).json({
+        error:
+          status === 429
+            ? 'The AI assistant is experiencing high traffic. Please try again shortly.'
+            : status === 403
+            ? 'AI service credentials need verification in Settings > Secrets.'
+            : 'Unable to reach the AI assistant right now. Please try again or call +91 9091555551.',
       });
     }
   });
