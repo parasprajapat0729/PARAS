@@ -161,8 +161,8 @@ export const AiChatbot: React.FC = () => {
   };
 
   const greetingText = pick(
-    'Hello! Ask anything you want about AVITAAS Recycling Hub (avitaasrecycling.com) — our services, EPR for E-Waste, Plastic Waste & Battery Waste, certifications, or how to sell your waste.',
-    'नमस्ते! अवितास रीसाइक्लिंग हब (avitaasrecycling.com) के बारे में जो चाहें पूछें — हमारी सेवाएं, ई-वेस्ट, प्लास्टिक वेस्ट और बैटरी वेस्ट के लिए ईपीआर (EPR), प्रमाणन या स्क्रैप बिक्री।'
+    'Hello! I am AVI, the assistant for AVITAAS Recycling Hub (avitaasrecycling.com). Ask anything you want about our services, EPR for E-Waste, Plastic Waste & Battery Waste, certifications, or how to sell your waste.',
+    'नमस्ते! मैं AVI हूँ, अवितास रीसाइक्लिंग हब (avitaasrecycling.com) का सहायक। हमारी सेवाओं, ई-वेस्ट, प्लास्टिक वेस्ट और बैटरी वेस्ट के लिए ईपीआर (EPR), प्रमाणन या स्क्रैप बिक्री के बारे में जो चाहें पूछें।'
   );
 
   return (
@@ -171,7 +171,7 @@ export const AiChatbot: React.FC = () => {
       {isOpen && (
         <section
           role="dialog"
-          aria-label={pick('AVITAAS AI Assistant Chat', 'अवितास एआई सहायक चैट')}
+          aria-label={pick('AVI Chat', 'AVI चैट')}
           className="mb-3 w-[calc(100vw-2rem)] sm:w-[395px] h-[550px] max-h-[82vh] bg-white border border-slate-200 rounded-2xl shadow-2xl flex flex-col overflow-hidden"
         >
           {/* Header */}
@@ -180,13 +180,13 @@ export const AiChatbot: React.FC = () => {
               <div className="bg-white rounded-md px-1.5 py-1 shrink-0">
                 <img
                   src={COMPANY_INFO.logo}
-                  alt="AVITAAS"
+                  alt="AVI — AVITAAS"
                   className="h-6 w-auto object-contain"
                 />
               </div>
               <div className="min-w-0">
                 <p className="text-sm font-bold leading-tight truncate">
-                  {pick('AVITAAS AI Assistant', 'अवितास एआई सहायक')}
+                  AVI
                 </p>
                 <p className="text-[11px] text-emerald-300 truncate">
                   avitaasrecycling.com
@@ -338,18 +338,18 @@ export const AiChatbot: React.FC = () => {
         type="button"
         onClick={() => setIsOpen((prev) => !prev)}
         aria-expanded={isOpen}
-        aria-label={pick('Open AVITAAS AI Assistant', 'अवितास एआई सहायक खोलें')}
+        aria-label={pick('Open AVI Chat', 'AVI चैट खोलें')}
         className="inline-flex items-center gap-2.5 px-4 py-3 bg-emerald-900 hover:bg-emerald-800 text-white text-sm font-semibold rounded-full shadow-lg border border-emerald-700/60 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2"
       >
         {isOpen ? (
           <>
             <X className="w-4 h-4" />
-            <span>{pick('Close Chat', 'बंद करें')}</span>
+            <span>{pick('Close AVI', 'बंद करें')}</span>
           </>
         ) : (
           <>
             <MessageSquare className="w-4 h-4" />
-            <span>{pick('Ask AVITAAS AI', 'AVITAAS AI से पूछें')}</span>
+            <span>{pick('Ask AVI', 'AVI से पूछें')}</span>
           </>
         )}
       </button>

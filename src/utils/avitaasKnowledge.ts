@@ -42,8 +42,8 @@ export function answerFromAvitaasWebsite(rawQuery: string, uiLang: Language): st
     )
   ) {
     return isHi
-      ? `नमस्ते! **${COMPANY_INFO.legalNameHi}** (${COMPANY_INFO.website}) में आपका स्वागत है।\n\nआप हमारी ई-वेस्ट रीसाइक्लिंग सेवाओं, ई-वेस्ट/प्लास्टिक वेस्ट/बैटरी वेस्ट ईपीआर (EPR), ISO प्रमाणन (9001, 14001, 45001, 27001, 50001), स्वीकार्य स्क्रैप श्रेणियों या अपना वेस्ट बेचने के बारे में कुछ भी पूछ सकते हैं।`
-      : `Hello! Welcome to **${COMPANY_INFO.legalNameEn}** (${COMPANY_INFO.website}).\n\nYou can ask about our recycling services, EPR authorisations for E-Waste, Plastic Waste & Battery Waste, ISO certifications (9001, 14001, 45001, 27001, 50001), accepted waste categories, or how to sell your waste.`;
+      ? `नमस्ते! मैं **AVI** हूँ, **${COMPANY_INFO.legalNameHi}** (${COMPANY_INFO.website}) का सहायक।\n\nआप हमारी ई-वेस्ट रीसाइक्लिंग सेवाओं, ई-वेस्ट/प्लास्टिक वेस्ट/बैटरी वेस्ट ईपीआर (EPR), ISO प्रमाणन (9001, 14001, 45001, 27001, 50001), स्वीकार्य स्क्रैप श्रेणियों या अपना वेस्ट बेचने के बारे में कुछ भी पूछ सकते हैं।`
+      : `Hello! I am **AVI**, the assistant for **${COMPANY_INFO.legalNameEn}** (${COMPANY_INFO.website}).\n\nYou can ask about our recycling services, EPR authorisations for E-Waste, Plastic Waste & Battery Waste, ISO certifications (9001, 14001, 45001, 27001, 50001), accepted waste categories, or how to sell your waste.`;
   }
 
   // 2. EPR (E-Waste, Plastic Waste, Battery Waste)
