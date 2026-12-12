@@ -66,15 +66,15 @@ export const AdminCmsAndReports: React.FC<AdminCmsAndReportsProps> = ({
     'जिम्मेदार रीसाइक्लिंग के माध्यम से एक टिकाऊ भविष्य का निर्माण।'
   );
   const [heroDescriptionEn, setHeroDescriptionEn] = useState(
-    'Transforming electronic and industrial waste into valuable resources through responsible recycling, advanced technology and environmental commitment.'
+    'Transforming electronic, telecom, cable, and plastic waste into valuable resources through responsible recycling, advanced technology and environmental commitment.'
   );
   const [heroDescriptionHi, setHeroDescriptionHi] = useState(
-    'जिम्मेदार रीसाइक्लिंग, आधुनिक तकनीक और पर्यावरण के प्रति प्रतिबद्धता के माध्यम से इलेक्ट्रॉनिक और औद्योगिक अपशिष्ट को मूल्यवान संसाधनों में परिवर्तित करना।'
+    'जिम्मेदार रीसाइक्लिंग, आधुनिक तकनीक और पर्यावरण के प्रति प्रतिबद्धता के माध्यम से इलेक्ट्रॉनिक, टेलीकॉम, केबल और प्लास्टिक अपशिष्ट को मूल्यवान संसाधनों में परिवर्तित करना।'
   );
   const [announcementEn, setAnnouncementEn] = useState('');
   const [announcementHi, setAnnouncementHi] = useState('');
   const [contactPhone, setContactPhone] = useState('+91 9091555551');
-  const [contactEmail, setContactEmail] = useState('avitaasrecyclinghub@gmail.com');
+  const [contactEmail, setContactEmail] = useState('info@avitaasrecycling.com');
   const [seoTitleEn, setSeoTitleEn] = useState(
     'AVITAAS Recycling Hub — Industrial E-Waste Recycling Company in India'
   );

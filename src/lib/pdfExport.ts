@@ -3,7 +3,7 @@ import { PurchaseOrder, Quotation } from '../types';
 
 const COMPANY_HEADER = 'AVITAAS RECYCLING HUB PRIVATE LIMITED';
 const COMPANY_ADDRESS =
-  'Village Abdulagarh, Tehsil Barara, Ambala, Haryana - 133201, India | +91 9091555551 | avitaasrecyclinghub@gmail.com';
+  'Village Abdulagarh, Tehsil Barara, Ambala, Haryana - 133201, India | +91 9091555551 | info@avitaasrecycling.com';
 
 function formatINR(amount: number): string {
   return `INR ${amount.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;

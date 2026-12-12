@@ -20,7 +20,7 @@ export const TRANSLATIONS: Record<Language, Record<string, string>> = {
     heroKicker: 'Industrial E-Waste & Material Recovery · Ambala, Haryana',
     heroHeadline: 'Building a Sustainable Future Through Responsible Recycling.',
     heroDescription:
-      'Transforming electronic and industrial waste into valuable resources through responsible recycling, advanced technology and environmental commitment.',
+      'Transforming electronic, telecom, cable, and plastic waste into valuable resources through responsible recycling, advanced technology and environmental commitment.',
     ctaSellWaste: 'Sell Your Waste',
     ctaExploreServices: 'Explore Our Services',
     ctaContactUs: 'Contact Us',
@@ -39,7 +39,7 @@ export const TRANSLATIONS: Record<Language, Record<string, string>> = {
       'Electronic waste (WEEE) is one of the fastest-growing waste streams in India. Proper scientific recycling protects human health, secures enterprise data, and recovers vital metals back into domestic industry.',
     sectionWasteTitle: 'Waste Categories We Accept',
     sectionWasteSub:
-      'Structured B2B procurement across IT hardware, telecom networks, circuit boards, cables, engineering plastics, and authorized industrial streams.',
+      'Structured B2B procurement across IT hardware, telecom networks, circuit boards, cables, and engineering plastics.',
     sectionWhyTitle: 'Why Enterprises Choose AVITAAS',
     why1Title: 'Industrial-Scale Recycling Infrastructure',
     why1Desc: 'High-throughput dismantling, dry cable granulation, polymer washing, and automated sorting lines under one roof.',
@@ -56,14 +56,14 @@ export const TRANSLATIONS: Record<Language, Record<string, string>> = {
     sectionComplianceTitle: 'Certifications & Regulatory Compliance',
     sectionComplianceSub:
       'Only valid, active authorisations and registrations are publicly listed. Managed continuously by AVITAAS Compliance.',
-    sectionEnquiryTitle: 'Sell Your Electronic & Industrial Waste',
+    sectionEnquiryTitle: 'Sell Your Electronic & E-Waste Scrap',
     sectionEnquirySub:
       'Submit your material availability for rapid commercial evaluation, or register on our Supplier Portal to track quotations and pickups online.',
     sectionContactTitle: 'Registered Plant & Procurement Desk',
     viewDetails: 'View Details',
     submitEnquiry: 'Submit Enquiry',
     learnMore: 'Learn More',
-    allServices: 'View All 7 Services',
+    allServices: 'View All 6 Services',
     allCompliance: 'View All Authorisations',
     formCompany: 'Company / Organization Name',
     formName: 'Contact Person Name',
@@ -114,7 +114,7 @@ export const TRANSLATIONS: Record<Language, Record<string, string>> = {
     heroKicker: 'औद्योगिक ई-वेस्ट एवं सामग्री रिकवरी · अंबाला, हरियाणा',
     heroHeadline: 'जिम्मेदार रीसाइक्लिंग के माध्यम से एक टिकाऊ भविष्य का निर्माण।',
     heroDescription:
-      'जिम्मेदार रीसाइक्लिंग, आधुनिक तकनीक और पर्यावरण के प्रति प्रतिबद्धता के माध्यम से इलेक्ट्रॉनिक और औद्योगिक अपशिष्ट को मूल्यवान संसाधनों में परिवर्तित करना।',
+      'जिम्मेदार रीसाइक्लिंग, आधुनिक तकनीक और पर्यावरण के प्रति प्रतिबद्धता के माध्यम से इलेक्ट्रॉनिक, टेलीकॉम, केबल और प्लास्टिक अपशिष्ट को मूल्यवान संसाधनों में परिवर्तित करना।',
     ctaSellWaste: 'अपना स्क्रैप बेचें',
     ctaExploreServices: 'हमारी सेवाएं देखें',
     ctaContactUs: 'संपर्क करें',
@@ -133,7 +133,7 @@ export const TRANSLATIONS: Record<Language, Record<string, string>> = {
       'इलेक्ट्रॉनिक अपशिष्ट (E-Waste) भारत में सबसे तेजी से बढ़ने वाली अपशिष्ट श्रेणी है। वैज्ञानिक रीसाइक्लिंग मानव स्वास्थ्य की रक्षा करती है, कॉर्पोरेट डेटा सुरक्षित रखती है और मूल्यवान धातुओं को उद्योग में वापस लौटाती है।',
     sectionWasteTitle: 'हम कौन सा अपशिष्ट स्वीकार करते हैं',
     sectionWasteSub:
-      'आईटी हार्डवेयर, टेलीकॉम उपकरण, सर्किट बोर्ड, केबल, इंजीनियरिंग प्लास्टिक और अधिकृत औद्योगिक अपशिष्ट की संरचित बी2बी खरीद।',
+      'आईटी हार्डवेयर, टेलीकॉम उपकरण, सर्किट बोर्ड, केबल और इंजीनियरिंग प्लास्टिक की संरचित बी2बी खरीद।',
     sectionWhyTitle: 'उद्यम अवितास को क्यों चुनते हैं',
     why1Title: 'औद्योगिक स्तर का बुनियादी ढांचा',
     why1Desc: 'एक ही छत के नीचे उच्च क्षमता वाली डिसमेंटलिंग, ड्राई केबल ग्रैनुलेशन, पॉलिमर वॉशिंग और ऑटोमेटेड सॉर्टिंग लाइनें।',
@@ -150,14 +150,14 @@ export const TRANSLATIONS: Record<Language, Record<string, string>> = {
     sectionComplianceTitle: 'प्रमाणन एवं विनियामक अनुपालन',
     sectionComplianceSub:
       'केवल वैध और सक्रिय प्राधिकरण सार्वजनिक रूप से प्रदर्शित किए जाते हैं। अवितास अनुपालन टीम द्वारा नियमित रूप से अद्यतन।',
-    sectionEnquiryTitle: 'अपना इलेक्ट्रॉनिक और औद्योगिक अपशिष्ट बेचें',
+    sectionEnquiryTitle: 'अपना इलेक्ट्रॉनिक एवं ई-वेस्ट स्क्रैप बेचें',
     sectionEnquirySub:
       'त्वरित व्यावसायिक मूल्यांकन के लिए सामग्री का विवरण भेजें, या ऑनलाइन कोटेशन और पिकअप ट्रैक करने के लिए सप्लायर पोर्टल पर पंजीकरण करें।',
     sectionContactTitle: 'पंजीकृत संयंत्र एवं खरीद डेस्क',
     viewDetails: 'विवरण देखें',
     submitEnquiry: 'पूछताछ भेजें',
     learnMore: 'और जानें',
-    allServices: 'सभी 7 सेवाएं देखें',
+    allServices: 'सभी 6 सेवाएं देखें',
     allCompliance: 'सभी प्रमाण-पत्र देखें',
     formCompany: 'कंपनी / संस्था का नाम',
     formName: 'संपर्क व्यक्ति का नाम',

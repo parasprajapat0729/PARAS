@@ -422,8 +422,8 @@ export const WasteCategoriesPage: React.FC = () => {
       <SeoHead
         title={pick('Waste Categories We Accept — AVITAAS Recycling Hub', 'स्वीकार्य अपशिष्ट श्रेणियां — अवितास')}
         description={pick(
-          'AVITAAS accepts IT Equipment, Telecom Equipment (RRU/BBU/BTS), Electronic Components & PCBs, Electrical Waste, Plastic Waste, and authorized Industrial Waste.',
-          'अवितास आईटी उपकरण, टेलीकॉम उपकरण, पीसीबी, इलेक्ट्रिकल अपशिष्ट, प्लास्टिक और औद्योगिक अपशिष्ट स्वीकार करता है।'
+          'AVITAAS accepts IT Equipment, Telecom Equipment (RRU/BBU/BTS), Electronic Components & PCBs, Electrical Waste, and Plastic Waste.',
+          'अवितास आईटी उपकरण, टेलीकॉम उपकरण, पीसीबी, इलेक्ट्रिकल अपशिष्ट और प्लास्टिक अपशिष्ट स्वीकार करता है।'
         )}
       />
 
@@ -742,9 +742,16 @@ export const CompliancePage: React.FC = () => {
         const snap = await getDocs(q);
         if (!snap.empty) {
           const today = new Date().toISOString().slice(0, 10);
+          const seen = new Set<string>();
           const valid = snap.docs
             .map((d) => ({ id: d.id, ...(d.data() as CertificateRecord) }))
-            .filter((c) => !c.validUntil || c.validUntil >= today);
+            .filter((c) => !c.validUntil || c.validUntil >= today)
+            .filter((c) => {
+              const key = (c.certificateNumber || c.titleEn || c.id || '').trim().toLowerCase();
+              if (seen.has(key)) return false;
+              seen.add(key);
+              return true;
+            });
           if (valid.length > 0) setCerts(valid);
         }
       } catch {
@@ -797,45 +804,6 @@ export const CompliancePage: React.FC = () => {
 
       <section className="py-16 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          {/* ISO Certificate Logos Strip */}
-          {certs.some((c) => parseIsoStandard(c.certificateNumber, c.titleEn)) && (
-            <div className="mb-10 p-6 bg-slate-50 border border-slate-200 rounded-xl">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
-                <p className="text-xs font-semibold uppercase tracking-wider text-emerald-900">
-                  {pick('ISO Certified Standards', 'ISO प्रमाणित मानक')}
-                </p>
-                <p className="text-xs text-slate-500">
-                  {pick('Click any ISO seal to filter ISO certificates', 'ISO प्रमाण-पत्र फ़िल्टर करने के लिए किसी भी लोगो पर क्लिक करें')}
-                </p>
-              </div>
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
-                {certs
-                  .map((cert) => ({
-                    cert,
-                    iso: parseIsoStandard(cert.certificateNumber, cert.titleEn),
-                  }))
-                  .filter((entry): entry is { cert: CertificateRecord; iso: NonNullable<ReturnType<typeof parseIsoStandard>> } => entry.iso !== null)
-                  .map(({ cert, iso }) => (
-                    <button
-                      key={`compliance-iso-${cert.id || iso.number}`}
-                      type="button"
-                      onClick={() => setCategoryFilter(cert.category)}
-                      className="flex flex-col items-center text-center p-4 rounded-xl bg-white border border-slate-200 hover:border-emerald-700 transition-colors"
-                    >
-                      <IsoCertificationBadge standard={iso} size="md" />
-                      <span className="mt-2.5 text-xs font-bold text-slate-900">{iso.shortLabel}</span>
-                      <span className="mt-0.5 text-[11px] text-slate-500 leading-snug">
-                        {pick(
-                          cert.titleEn.replace(/^ISO(?:\/IEC)?\s*\d+(?::\d{4})?\s*[—-]\s*/i, ''),
-                          cert.titleHi.replace(/^ISO(?:\/IEC)?\s*\d+(?::\d{4})?\s*[—-]\s*/i, '')
-                        )}
-                      </span>
-                    </button>
-                  ))}
-              </div>
-            </div>
-          )}
-
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {visibleCerts.map((cert) => {
               const isoStd = parseIsoStandard(cert.certificateNumber, cert.titleEn);
@@ -1216,7 +1184,7 @@ export const SellWastePage: React.FC = () => {
     <PublicLayout>
       <SeoHead
         title={pick('Sell Your E-Waste & Industrial Scrap — AVITAAS Recycling Hub', 'अपना स्क्रैप बेचें — अवितास रीसाइक्लिंग हब')}
-        description={pick('Submit corporate IT, telecom RRU/BBU, PCB, copper cable, or industrial scrap offers directly to AVITAAS Recycling Hub.', 'अवितास रीसाइक्लिंग हब को ई-वेस्ट, टेलीकॉम स्क्रैप और औद्योगिक अपशिष्ट बेचें।')}
+        description={pick('Submit corporate IT, telecom RRU/BBU, PCB, copper cable, or plastic scrap offers directly to AVITAAS Recycling Hub.', 'अवितास रीसाइक्लिंग हब को ई-वेस्ट, टेलीकॉम स्क्रैप, पीसीबी, केबल और प्लास्टिक अपशिष्ट बेचें।')}
       />
 
       <section className="bg-emerald-950 text-white py-16">

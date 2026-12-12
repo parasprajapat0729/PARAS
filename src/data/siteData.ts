@@ -20,9 +20,9 @@ export const COMPANY_INFO = {
   phone: '+91 9091555551',
   phoneTel: '+919091555551',
   procurementPhone: '+91 9091555551',
-  email: 'avitaasrecyclinghub@gmail.com',
-  complianceEmail: 'avitaasrecyclinghub@gmail.com',
-  notificationEmails: ['avitaasrecyclinghub@gmail.com', 'pkumar.75036@gmail.com'],
+  email: 'info@avitaasrecycling.com',
+  complianceEmail: 'info@avitaasrecycling.com',
+  notificationEmails: ['info@avitaasrecycling.com', 'pkumar.75036@gmail.com'],
   eprCategoriesEn: ['E-Waste EPR', 'Plastic Waste EPR', 'Battery Waste EPR'],
   eprCategoriesHi: ['ई-वेस्ट ईपीआर', 'प्लास्टिक वेस्ट ईपीआर', 'बैटरी वेस्ट ईपीआर'],
   mapEmbedUrl:
@@ -402,38 +402,6 @@ export const SERVICES: ServiceItem[] = [
     complianceNoteEn: 'Compliant with Plastic Waste Management Rules and E-Waste polymer recovery guidelines.',
     complianceNoteHi: 'प्लास्टिक अपशिष्ट प्रबंधन नियमों और ई-वेस्ट पॉलिमर रिकवरी मानकों के अनुरूप।',
   },
-  {
-    slug: 'industrial-waste-management',
-    index: '07',
-    titleEn: 'Industrial Waste Management',
-    titleHi: 'औद्योगिक अपशिष्ट प्रबंधन',
-    shortEn: 'Authorized B2B industrial scrap management, documentation, and circular material recovery for factories.',
-    shortHi: 'कारखानों और निर्माताओं के लिए अधिकृत औद्योगिक स्क्रैप प्रबंधन, दस्तावेज़ीकरण और सामग्री रिकवरी।',
-    descriptionEn:
-      'Manufacturing plants across Haryana, Punjab, Himachal Pradesh, and NCR rely on AVITAAS for transparent, compliant clearance of electrical switchgear, production line rejects, industrial motors, mixed ferrous/non-ferrous scrap, and eligible waste streams under valid regulatory authorisations.',
-    descriptionHi:
-      'हरियाणा, पंजाब, हिमाचल प्रदेश और एनसीआर के उद्योग इलेक्ट्रिकल स्विचगियर, मोटर, उत्पादन रिजेक्ट्स और अनुमोदित औद्योगिक अपशिष्ट के पारदर्शी और वैधानिक निस्तारण के लिए अवितास पर भरोसा करते हैं।',
-    image: IMAGES.hero,
-    seoKeyword: 'Industrial Waste Management',
-    processStepsEn: [
-      'On-site waste audit & authorization compatibility check',
-      'Dedicated B2B contract pricing and scheduled factory clearance',
-      'Weighbridge verification, GST billing & compliance manifests',
-      'Circular recovery reporting for annual ESG and pollution board filings',
-    ],
-    processStepsHi: [
-      'ऑन-साइट अपशिष्ट ऑडिट और प्राधिकरण जांच',
-      'समर्पित बी2बी अनुबंध मूल्य निर्धारण और नियमित क्लियरेंस',
-      'वेब्रिज सत्यापन, जीएसटी बिलिंग और वैधानिक मैनिफेस्ट',
-      'वार्षिक ईएसजी और प्रदूषण बोर्ड रिपोर्टिंग हेतु रिकवरी प्रमाण-पत्र',
-    ],
-    acceptedMaterialsEn: ['Industrial Motors, Transformers & Switchgear', 'Factory Electrical Panels & Busbars', 'OEM Electronic Production Scrap', 'Eligible Authorized Industrial Waste Categories'],
-    acceptedMaterialsHi: ['औद्योगिक मोटर, ट्रांसफॉर्मर एवं स्विचगियर', 'फैक्ट्री इलेक्ट्रिकल पैनल और बसबार', 'ओईएम इलेक्ट्रॉनिक उत्पादन स्क्रैप', 'अनुमोदित औद्योगिक अपशिष्ट श्रेणियां'],
-    environmentalBenefitEn: 'Creates auditable zero-landfill waste diversion programs for manufacturing facilities across North India.',
-    environmentalBenefitHi: 'उत्तर भारत के औद्योगिक संयंत्रों के लिए ऑडिट-योग्य ज़ीरो-लैंडफिल अपशिष्ट प्रबंधन सुनिश्चित करता है।',
-    complianceNoteEn: 'Strictly governed by Hazardous and Other Wastes Rules and applicable HSPCB consents.',
-    complianceNoteHi: 'खतरनाक एवं अन्य अपशिष्ट नियमों तथा लागू एचएसपीसीबी स्वीकृतियों के अधीन संचालित।',
-  },
 ];
 
 export interface WasteCategory {
@@ -515,19 +483,6 @@ export const WASTE_CATEGORIES: WasteCategory[] = [
     preferredUnits: 'KG / MT',
     recoveryHighlightEn: 'Dedicated polymer washing, sorting & pellet extrusion',
     recoveryHighlightHi: 'समर्पित पॉलिमर धुलाई, छंटाई और पेलेट उत्पादन',
-  },
-  {
-    id: 'industrial-waste',
-    titleEn: 'Industrial Waste',
-    titleHi: 'औद्योगिक अपशिष्ट (Industrial Waste)',
-    summaryEn: 'Applicable industrial waste categories accepted strictly under relevant regulatory authorisations.',
-    summaryHi: 'संबंधित वैधानिक प्राधिकरणों के अंतर्गत स्वीकार्य औद्योगिक अपशिष्ट श्रेणियां।',
-    image: IMAGES.hero,
-    itemsEn: ['OEM Electronic Manufacturing Rejects', 'Industrial Electrical & Control Panels', 'Plant Decommissioning Metallic Scrap', 'Authorized Non-Hazardous & Regulated Industrial Streams'],
-    itemsHi: ['ओईएम इलेक्ट्रॉनिक निर्माण रिजेक्ट्स', 'औद्योगिक इलेक्ट्रिकल एवं कंट्रोल पैनल', 'संयंत्र डीकमीशनिंग धातु स्क्रैप', 'अधिकृत औद्योगिक अपशिष्ट श्रेणियां'],
-    preferredUnits: 'MT / Lots',
-    recoveryHighlightEn: 'Contractual B2B clearance & complete compliance trail',
-    recoveryHighlightHi: 'अनुबंध आधारित बी2बी क्लियरेंस और पूर्ण अनुपालन रिकॉर्ड',
   },
 ];
 

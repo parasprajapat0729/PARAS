@@ -49,9 +49,16 @@ export const HomePage: React.FC = () => {
         const certSnap = await getDocs(certQuery);
         if (active && !certSnap.empty) {
           const today = new Date().toISOString().slice(0, 10);
+          const seen = new Set<string>();
           const validDocs = certSnap.docs
             .map((d) => ({ id: d.id, ...(d.data() as CertificateRecord) }))
-            .filter((c) => !c.validUntil || c.validUntil >= today);
+            .filter((c) => !c.validUntil || c.validUntil >= today)
+            .filter((c) => {
+              const key = (c.certificateNumber || c.titleEn || c.id || '').trim().toLowerCase();
+              if (seen.has(key)) return false;
+              seen.add(key);
+              return true;
+            });
           if (validDocs.length > 0) {
             setCertificates(validDocs);
           }
@@ -76,7 +83,10 @@ export const HomePage: React.FC = () => {
       ? cmsHome?.heroDescriptionHi || t('heroDescription')
       : cmsHome?.heroDescriptionEn || t('heroDescription');
   const contactPhone = cmsHome?.contactPhone || COMPANY_INFO.phone;
-  const contactEmail = cmsHome?.contactEmail || COMPANY_INFO.email;
+  const contactEmail =
+    cmsHome?.contactEmail && cmsHome.contactEmail.trim().toLowerCase() !== 'avitaasrecyclinghub@gmail.com'
+      ? cmsHome.contactEmail
+      : COMPANY_INFO.email;
 
   return (
     <PublicLayout>
@@ -378,15 +388,13 @@ export const HomePage: React.FC = () => {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {SERVICES.map((svc, idx) => (
+            {SERVICES.map((svc) => (
               <Link
                 key={svc.slug}
                 to={localizePath(`/services/${svc.slug}`)}
-                className={`group bg-white border border-slate-200 rounded-xl overflow-hidden hover:border-emerald-700 transition-colors flex flex-col ${
-                  idx === 0 ? 'lg:col-span-2' : ''
-                }`}
+                className="group bg-white border border-slate-200 rounded-xl overflow-hidden hover:border-emerald-700 transition-colors flex flex-col"
               >
-                <div className={`overflow-hidden ${idx === 0 ? 'h-60' : 'h-48'}`}>
+                <div className="h-48 overflow-hidden">
                   <SafeImage
                     src={svc.image}
                     alt={pick(svc.titleEn, svc.titleHi)}
@@ -533,43 +541,6 @@ export const HomePage: React.FC = () => {
             </Link>
           </div>
 
-          {/* ISO Certification Logos Showcase Strip */}
-          {certificates.some((c) => parseIsoStandard(c.certificateNumber, c.titleEn)) && (
-            <div className="mb-10 bg-white border border-slate-200 rounded-xl p-6">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
-                <p className="text-xs font-semibold uppercase tracking-wider text-emerald-900">
-                  {pick('ISO Certified Management Systems', 'ISO प्रमाणित प्रबंधन प्रणालियाँ')}
-                </p>
-                <p className="text-xs text-slate-500">
-                  {pick('Quality · Environment · Health & Safety · Information Security · Energy', 'गुणवत्ता · पर्यावरण · सुरक्षा · सूचना सुरक्षा · ऊर्जा')}
-                </p>
-              </div>
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
-                {certificates
-                  .map((cert) => ({
-                    cert,
-                    iso: parseIsoStandard(cert.certificateNumber, cert.titleEn),
-                  }))
-                  .filter((entry): entry is { cert: CertificateRecord; iso: NonNullable<ReturnType<typeof parseIsoStandard>> } => entry.iso !== null)
-                  .map(({ cert, iso }) => (
-                    <div
-                      key={`iso-seal-${cert.id || iso.number}`}
-                      className="flex flex-col items-center text-center p-3.5 rounded-lg bg-slate-50 border border-slate-200/80"
-                    >
-                      <IsoCertificationBadge standard={iso} size="md" />
-                      <p className="mt-2.5 text-xs font-bold text-slate-900">{iso.shortLabel}</p>
-                      <p className="mt-0.5 text-[11px] text-slate-500 leading-snug">
-                        {pick(
-                          cert.titleEn.replace(/^ISO(?:\/IEC)?\s*\d+(?::\d{4})?\s*[—-]\s*/i, ''),
-                          cert.titleHi.replace(/^ISO(?:\/IEC)?\s*\d+(?::\d{4})?\s*[—-]\s*/i, '')
-                        )}
-                      </p>
-                    </div>
-                  ))}
-              </div>
-            </div>
-          )}
-
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {certificates.map((cert) => {
               const isoStd = parseIsoStandard(cert.certificateNumber, cert.titleEn);
@@ -587,7 +558,7 @@ export const HomePage: React.FC = () => {
                         </h3>
                       </div>
                       {isoStd ? (
-                        <IsoCertificationBadge standard={isoStd} size="sm" />
+                        <IsoCertificationBadge standard={isoStd} size="md" />
                       ) : (
                         <ShieldCheck className="w-5 h-5 text-emerald-800 shrink-0 mt-0.5" aria-hidden="true" />
                       )}

@@ -166,17 +166,16 @@ export function answerFromAvitaasWebsite(rawQuery: string, uiLang: Language): st
 
     return isHi
       ? `${priceNoteHi}आप **${COMPANY_INFO.legalNameHi}** को दो आसान तरीकों से अपना अपशिष्ट बेच सकते हैं:\n\n- **त्वरित पूछताछ ("Sell Your Waste"):** वेबसाइट के **अपना स्क्रैप बेचें** पेज पर सामग्री श्रेणी, मात्रा और संपर्क विवरण भरें।\n- **सप्लायर पोर्टल (B2B / नियमित सप्लायर):** **Supplier Portal** में लॉगिन कर जीएसटी/पैन केवाईसी अपलोड करें, मल्टी-आइटम ऑफर सबमिट करें, कोटेशन प्राप्त करें और पिकअप व वेमेंट स्लिप ट्रैक करें।\n\nसीधी सहायता के लिए **${COMPANY_INFO.phone}** पर कॉल करें या **${COMPANY_INFO.email}** पर लिखें।`
-      : `${priceNoteEn}You can sell electronic, telecom, cable, plastic, or industrial waste to **${COMPANY_INFO.legalNameEn}** in two ways on **avitaasrecycling.com**:\n\n- **Quick Material Enquiry ("Sell Your Waste"):** Submit material category, approximate quantity, city/state, and contact details directly on the **Sell Your Waste** page.\n- **B2B Supplier Portal:** Regular corporate, OEM, and telecom suppliers can sign in to the **Supplier Portal** to submit KYC (GSTIN/PAN), create multi-item material offers, receive quotations, schedule pickups, and download weighment/PO documents.\n\nFor immediate commercial assistance, call **${COMPANY_INFO.phone}** or email **${COMPANY_INFO.email}**.`;
+      : `${priceNoteEn}You can sell electronic, telecom, cable, or plastic waste to **${COMPANY_INFO.legalNameEn}** in two ways on **avitaasrecycling.com**:\n\n- **Quick Material Enquiry ("Sell Your Waste"):** Submit material category, approximate quantity, city/state, and contact details directly on the **Sell Your Waste** page.\n- **B2B Supplier Portal:** Regular corporate, OEM, and telecom suppliers can sign in to the **Supplier Portal** to submit KYC (GSTIN/PAN), create multi-item material offers, receive quotations, schedule pickups, and download weighment/PO documents.\n\nFor immediate commercial assistance, call **${COMPANY_INFO.phone}** or email **${COMPANY_INFO.email}**.`;
   }
 
-  // 6. Specific service inquiries (PCB, Cable, Telecom, Plastic, Refurbishment, Industrial)
+  // 6. Specific service inquiries (PCB, Cable, Telecom, Plastic, Refurbishment)
   const specificServiceChecks: { keys: string[]; slug: string }[] = [
     { keys: ['pcb', 'circuit board', 'motherboard', 'पीसीबी', 'मदरबोर्ड'], slug: 'pcb-recycling' },
     { keys: ['cable', 'wire', 'copper', 'aluminium', 'केबल', 'वायर', 'तांबा'], slug: 'cable-wire-recycling' },
     { keys: ['telecom', 'rru', 'bbu', 'bts', 'tower', 'टेलीकॉम'], slug: 'telecom-equipment-recycling' },
     { keys: ['refurbish', 'data wipe', 'data destruction', 'itad', 'sanitiz', 'नवीनीकरण', 'रिफर्बिश'], slug: 'e-waste-refurbishment' },
     { keys: ['plastic', 'polymer', 'abs', 'hips', 'प्लास्टिक'], slug: 'plastic-recycling' },
-    { keys: ['industrial waste', 'factory', 'switchgear', 'motor', 'औद्योगिक'], slug: 'industrial-waste-management' },
   ];
 
   for (const check of specificServiceChecks) {
@@ -281,8 +280,8 @@ export function answerFromAvitaasWebsite(rawQuery: string, uiLang: Language): st
       isHi ? st.categoryHi : st.categoryEn
     ).join(', ');
     return isHi
-      ? `**${COMPANY_INFO.legalNameHi}** की 7 प्रमुख रीसाइक्लिंग एवं अपशिष्ट प्रबंधन सेवाएं:\n\n${svcList}\n\n**समर्पित प्रोसेसिंग लाइनें:** ${streams}।\nअधिक जानकारी के लिए **${COMPANY_INFO.phone}** या **${COMPANY_INFO.email}** पर संपर्क करें।`
-      : `**${COMPANY_INFO.legalNameEn}** offers 7 core industrial recycling and waste management services:\n\n${svcList}\n\n**Dedicated Processing Streams:** ${streams}.\nFor B2B enquiries, contact **${COMPANY_INFO.phone}** or **${COMPANY_INFO.email}**.`;
+      ? `**${COMPANY_INFO.legalNameHi}** की 6 प्रमुख रीसाइक्लिंग सेवाएं:\n\n${svcList}\n\n**समर्पित प्रोसेसिंग लाइनें:** ${streams}।\nअधिक जानकारी के लिए **${COMPANY_INFO.phone}** या **${COMPANY_INFO.email}** पर संपर्क करें।`
+      : `**${COMPANY_INFO.legalNameEn}** offers 6 core recycling services:\n\n${svcList}\n\n**Dedicated Processing Streams:** ${streams}.\nFor B2B enquiries, contact **${COMPANY_INFO.phone}** or **${COMPANY_INFO.email}**.`;
   }
 
   // 10. Careers / Jobs
@@ -313,8 +312,8 @@ export function answerFromAvitaasWebsite(rawQuery: string, uiLang: Language): st
     ])
   ) {
     return isHi
-      ? `**${COMPANY_INFO.legalNameHi}** (${COMPANY_INFO.website}) अंबाला, हरियाणा (ग्राम अब्दुल्लागढ़, तहसील बराड़ा – 133201) में स्थित एक औद्योगिक ई-वेस्ट एवं अपशिष्ट रीसाइक्लिंग कंपनी है।\n\n- **ईपीआर (EPR) प्राधिकरण:** ई-वेस्ट, प्लास्टिक वेस्ट और बैटरी वेस्ट\n- **ISO प्रमाणन:** ISO 9001, 14001, 45001, 27001 और 50001\n- **मुख्य सेवाएं:** ई-वेस्ट रीसाइक्लिंग, नवीनीकरण, टेलीकॉम उपकरण, पीसीबी, केबल एवं वायर, प्लास्टिक रीसाइक्लिंग और औद्योगिक अपशिष्ट प्रबंधन\n- **संपर्क:** ${COMPANY_INFO.phone} | ${COMPANY_INFO.email}`
-      : `**${COMPANY_INFO.legalNameEn}** (${COMPANY_INFO.website}) is an industrial e-waste and waste management company headquartered at ${COMPANY_INFO.addressEn}.\n\n- **EPR Authorisations:** E-Waste, Plastic Waste, and Battery Waste\n- **ISO Certifications:** ISO 9001, ISO 14001, ISO 45001, ISO 27001, and ISO 50001\n- **Core Operations:** E-Waste Recycling, E-Waste Refurbishment, Telecom Equipment Recycling, PCB Recycling, Cable & Wire Processing, Plastic Recycling, and Industrial Waste Management\n- **Contact:** ${COMPANY_INFO.phone} | ${COMPANY_INFO.email}`;
+      ? `**${COMPANY_INFO.legalNameHi}** (${COMPANY_INFO.website}) अंबाला, हरियाणा (ग्राम अब्दुल्लागढ़, तहसील बराड़ा – 133201) में स्थित एक ई-वेस्ट एवं रीसाइक्लिंग कंपनी है।\n\n- **ईपीआर (EPR) प्राधिकरण:** ई-वेस्ट, प्लास्टिक वेस्ट और बैटरी वेस्ट\n- **ISO प्रमाणन:** ISO 9001, 14001, 45001, 27001 और 50001\n- **मुख्य सेवाएं:** ई-वेस्ट रीसाइक्लिंग, नवीनीकरण, टेलीकॉम उपकरण, पीसीबी, केबल एवं वायर और प्लास्टिक रीसाइक्लिंग\n- **संपर्क:** ${COMPANY_INFO.phone} | ${COMPANY_INFO.email}`
+      : `**${COMPANY_INFO.legalNameEn}** (${COMPANY_INFO.website}) is an e-waste and recycling company headquartered at ${COMPANY_INFO.addressEn}.\n\n- **EPR Authorisations:** E-Waste, Plastic Waste, and Battery Waste\n- **ISO Certifications:** ISO 9001, ISO 14001, ISO 45001, ISO 27001, and ISO 50001\n- **Core Operations:** E-Waste Recycling, E-Waste Refurbishment, Telecom Equipment Recycling, PCB Recycling, Cable & Wire Processing, and Plastic Recycling\n- **Contact:** ${COMPANY_INFO.phone} | ${COMPANY_INFO.email}`;
   }
 
   // 12. Strict grounding fallback for off-topic or unpublished questions
