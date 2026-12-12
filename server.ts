@@ -108,6 +108,44 @@ RESPONSE STYLE:
 3. Never quote monthly processing tonnage or recycled quantity numbers.
 4. Never invent prices, dates, or facts not present on https://avitaasrecycling.com.`;
 
+let cachedWebsiteMeta = '';
+let cachedWebsiteMetaAt = 0;
+const WEBSITE_CACHE_TTL_MS = 6 * 60 * 60 * 1000;
+
+async function getCachedAvitaasWebsiteSnapshot(): Promise<string> {
+  const now = Date.now();
+  if (cachedWebsiteMeta && now - cachedWebsiteMetaAt < WEBSITE_CACHE_TTL_MS) {
+    return cachedWebsiteMeta;
+  }
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 3000);
+  try {
+    const resp = await fetch('https://avitaasrecycling.com', {
+      signal: controller.signal,
+      headers: { Accept: 'text/html' },
+    });
+    if (!resp.ok) return cachedWebsiteMeta;
+    const html = await resp.text();
+    const titleMatch = html.match(/<title[^>]*>([^<]+)<\/title>/i);
+    const descMatch = html.match(/<meta[^>]+name=["']description["'][^>]+content=["']([^"']+)["']/i);
+    const jsonLdMatch = html.match(/<script[^>]+type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/i);
+    const parts = [
+      titleMatch?.[1]?.trim() ? `Site Title: ${titleMatch[1].trim()}` : '',
+      descMatch?.[1]?.trim() ? `Meta Description: ${descMatch[1].trim()}` : '',
+      jsonLdMatch?.[1]?.trim() ? `Structured Data: ${jsonLdMatch[1].trim().slice(0, 1400)}` : '',
+    ].filter(Boolean);
+    if (parts.length > 0) {
+      cachedWebsiteMeta = `\nLIVE METADATA FROM https://avitaasrecycling.com:\n${parts.join('\n')}`;
+      cachedWebsiteMetaAt = now;
+    }
+  } catch {
+    // Non-blocking: fall back to verified system instruction knowledge base
+  } finally {
+    clearTimeout(timer);
+  }
+  return cachedWebsiteMeta;
+}
+
 function getGeminiClient(): GoogleGenAI | null {
   const apiKey = process.env.GEMINI_API_KEY?.trim();
   if (!apiKey || apiKey === 'MY_GEMINI_API_KEY') {
@@ -350,31 +388,19 @@ async function startServer() {
     const ai = getGeminiClient();
     if (!ai) {
       res.status(503).json({
-        error: 'AI Assistant is temporarily unavailable. Please verify GEMINI_API_KEY in Settings > Secrets, or contact us directly at +91 9091555551.',
+        error: 'AI Assistant is temporarily unavailable. Please contact us directly at +91 9091555551.',
       });
       return;
     }
 
     try {
-      const groundedContents = contents.map((turn, idx) =>
-        idx === contents.length - 1
-          ? {
-              role: turn.role,
-              parts: [
-                {
-                  text: `Reference website: https://avitaasrecycling.com\nVisitor question: ${turn.parts[0].text}`,
-                },
-              ],
-            }
-          : turn
-      );
+      const liveSnapshot = await getCachedAvitaasWebsiteSnapshot();
 
       const response = await ai.models.generateContent({
         model: 'gemini-4-hydrogen',
-        contents: groundedContents,
+        contents,
         config: {
-          systemInstruction: AVITAAS_CHAT_SYSTEM_INSTRUCTION + languageHint,
-          tools: [{ urlContext: {} }],
+          systemInstruction: AVITAAS_CHAT_SYSTEM_INSTRUCTION + liveSnapshot + languageHint,
           thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
         },
       });

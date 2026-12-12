@@ -3,6 +3,7 @@ import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { collection, getDocs, query, where } from 'firebase/firestore';
 import { ArrowLeft, ArrowRight, CheckCircle2, ShieldCheck, MapPin, Phone, Mail } from 'lucide-react';
 import { PublicLayout } from '../../components/PublicLayout';
+import { IsoCertificationBadge, parseIsoStandard } from '../../components/IsoCertificationBadge';
 import { SafeImage } from '../../components/SafeImage';
 import { SellWasteForm } from '../../components/SellWasteForm';
 import { SeoHead } from '../../components/SeoHead';
@@ -795,39 +796,88 @@ export const CompliancePage: React.FC = () => {
       </section>
 
       <section className="py-16 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-2 gap-6">
-          {visibleCerts.map((cert) => (
-            <div
-              key={cert.id || cert.certificateNumber}
-              className="border border-slate-200 rounded-xl p-6 sm:p-8 flex flex-col justify-between bg-white"
-            >
-              <div>
-                <div className="flex items-center justify-between gap-2 text-xs text-slate-500">
-                  <span className="font-semibold text-emerald-900">{cert.category}</span>
-                  <span className="inline-flex items-center gap-1 text-emerald-800 font-medium">
-                    <ShieldCheck className="w-4 h-4" />
-                    {pick('Valid & Active', 'वैध एवं सक्रिय')}
-                  </span>
-                </div>
-                <h2 className="mt-3 text-xl font-bold text-slate-900">
-                  {pick(cert.titleEn, cert.titleHi)}
-                </h2>
-                <p className="mt-3 text-sm text-slate-600 leading-relaxed">
-                  {pick(cert.scopeEn, cert.scopeHi)}
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          {/* ISO Certificate Logos Strip */}
+          {certs.some((c) => parseIsoStandard(c.certificateNumber, c.titleEn)) && (
+            <div className="mb-10 p-6 bg-slate-50 border border-slate-200 rounded-xl">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
+                <p className="text-xs font-semibold uppercase tracking-wider text-emerald-900">
+                  {pick('ISO Certified Standards', 'ISO प्रमाणित मानक')}
+                </p>
+                <p className="text-xs text-slate-500">
+                  {pick('Click any ISO seal to filter ISO certificates', 'ISO प्रमाण-पत्र फ़िल्टर करने के लिए किसी भी लोगो पर क्लिक करें')}
                 </p>
               </div>
-              <div className="mt-6 pt-5 border-t border-slate-100 grid grid-cols-2 gap-4 text-xs">
-                <div>
-                  <p className="text-slate-500">{pick('Issuing Authority', 'जारीकर्ता प्राधिकरण')}</p>
-                  <p className="mt-0.5 font-medium text-slate-800">{cert.authority}</p>
-                </div>
-                <div>
-                  <p className="text-slate-500">{pick('Certificate / Standard', 'प्रमाण-पत्र / मानक')}</p>
-                  <p className="mt-0.5 font-mono text-slate-800">{cert.certificateNumber}</p>
-                </div>
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+                {certs
+                  .map((cert) => ({
+                    cert,
+                    iso: parseIsoStandard(cert.certificateNumber, cert.titleEn),
+                  }))
+                  .filter((entry): entry is { cert: CertificateRecord; iso: NonNullable<ReturnType<typeof parseIsoStandard>> } => entry.iso !== null)
+                  .map(({ cert, iso }) => (
+                    <button
+                      key={`compliance-iso-${cert.id || iso.number}`}
+                      type="button"
+                      onClick={() => setCategoryFilter(cert.category)}
+                      className="flex flex-col items-center text-center p-4 rounded-xl bg-white border border-slate-200 hover:border-emerald-700 transition-colors"
+                    >
+                      <IsoCertificationBadge standard={iso} size="md" />
+                      <span className="mt-2.5 text-xs font-bold text-slate-900">{iso.shortLabel}</span>
+                      <span className="mt-0.5 text-[11px] text-slate-500 leading-snug">
+                        {pick(
+                          cert.titleEn.replace(/^ISO(?:\/IEC)?\s*\d+(?::\d{4})?\s*[—-]\s*/i, ''),
+                          cert.titleHi.replace(/^ISO(?:\/IEC)?\s*\d+(?::\d{4})?\s*[—-]\s*/i, '')
+                        )}
+                      </span>
+                    </button>
+                  ))}
               </div>
             </div>
-          ))}
+          )}
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {visibleCerts.map((cert) => {
+              const isoStd = parseIsoStandard(cert.certificateNumber, cert.titleEn);
+              return (
+                <div
+                  key={cert.id || cert.certificateNumber}
+                  className="border border-slate-200 rounded-xl p-6 sm:p-8 flex flex-col justify-between bg-white"
+                >
+                  <div>
+                    <div className="flex items-start justify-between gap-4">
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500">
+                          <span className="font-semibold text-emerald-900">{cert.category}</span>
+                          <span className="inline-flex items-center gap-1 text-emerald-800 font-medium">
+                            <ShieldCheck className="w-3.5 h-3.5" />
+                            {pick('Valid & Active', 'वैध एवं सक्रिय')}
+                          </span>
+                        </div>
+                        <h2 className="mt-2.5 text-xl font-bold text-slate-900">
+                          {pick(cert.titleEn, cert.titleHi)}
+                        </h2>
+                      </div>
+                      {isoStd && <IsoCertificationBadge standard={isoStd} size="md" />}
+                    </div>
+                    <p className="mt-3 text-sm text-slate-600 leading-relaxed">
+                      {pick(cert.scopeEn, cert.scopeHi)}
+                    </p>
+                  </div>
+                  <div className="mt-6 pt-5 border-t border-slate-100 grid grid-cols-2 gap-4 text-xs">
+                    <div>
+                      <p className="text-slate-500">{pick('Issuing Authority', 'जारीकर्ता प्राधिकरण')}</p>
+                      <p className="mt-0.5 font-medium text-slate-800">{cert.authority}</p>
+                    </div>
+                    <div>
+                      <p className="text-slate-500">{pick('Certificate / Standard', 'प्रमाण-पत्र / मानक')}</p>
+                      <p className="mt-0.5 font-mono text-slate-800">{cert.certificateNumber}</p>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
         </div>
       </section>
     </PublicLayout>

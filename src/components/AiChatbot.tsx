@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { MessageSquare, Send, X, RotateCcw, Phone, ArrowUpRight, Sparkles } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { COMPANY_INFO } from '../data/siteData';
+import { answerFromAvitaasWebsite } from '../utils/avitaasKnowledge';
 
 interface ChatMessage {
   id: string;
@@ -93,10 +94,14 @@ export const AiChatbot: React.FC = () => {
     setError(null);
     setLoading(true);
 
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 18000);
+
     try {
       const resp = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        signal: controller.signal,
         body: JSON.stringify({
           language: lang,
           messages: nextHistory.slice(-14).map((m) => ({
@@ -106,16 +111,18 @@ export const AiChatbot: React.FC = () => {
         }),
       });
 
-      const data = (await resp.json()) as { reply?: string; error?: string };
-      if (!resp.ok || !data.reply) {
-        setError(
-          data.error ||
-            pick(
-              'Unable to get a response right now. Please try again.',
-              'अभी उत्तर प्राप्त नहीं हो सका। कृपया पुनः प्रयास करें।'
-            )
-        );
-        return;
+      const contentType = resp.headers.get('content-type') || '';
+      let replyText = '';
+
+      if (resp.ok && contentType.includes('application/json')) {
+        const data = (await resp.json()) as { reply?: string };
+        if (typeof data.reply === 'string' && data.reply.trim()) {
+          replyText = data.reply.trim();
+        }
+      }
+
+      if (!replyText) {
+        replyText = answerFromAvitaasWebsite(trimmed, lang);
       }
 
       setMessages((prev) => [
@@ -123,17 +130,21 @@ export const AiChatbot: React.FC = () => {
         {
           id: `m-${Date.now()}`,
           role: 'model',
-          text: data.reply || '',
+          text: replyText,
         },
       ]);
     } catch {
-      setError(
-        pick(
-          'Network error while connecting to AVITAAS Assistant. Please try again.',
-          'अवितास सहायक से जुड़ने में नेटवर्क त्रुटि। कृपया पुनः प्रयास करें।'
-        )
-      );
+      const fallbackReply = answerFromAvitaasWebsite(trimmed, lang);
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: `m-${Date.now()}`,
+          role: 'model',
+          text: fallbackReply,
+        },
+      ]);
     } finally {
+      window.clearTimeout(timeoutId);
       setLoading(false);
     }
   };
