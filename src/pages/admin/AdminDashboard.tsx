@@ -103,7 +103,7 @@ const ALL_OFFER_STATUSES: OfferStatus[] = [
 const CHART_COLORS = ['#064E3B', '#047857', '#059669', '#10B981', '#334155', '#64748B'];
 
 export const AdminDashboard: React.FC = () => {
-  const { firebaseUser, userProfile, loading, signingIn, authError, authErrorCode, isStaff, signInWithGoogle, signOut } =
+  const { firebaseUser, userProfile, loading, signingIn, signingOut, authError, authErrorCode, isStaff, signInWithGoogle, signOut } =
     useAuth();
   const { lang } = useLanguage();
 
@@ -599,10 +599,11 @@ export const AdminDashboard: React.FC = () => {
             </Link>
             <button
               type="button"
-              onClick={() => signOut()}
-              className="px-4 py-2 text-xs font-semibold text-slate-700 border border-slate-300 rounded-lg"
+              disabled={signingOut}
+              onClick={() => void signOut()}
+              className="px-4 py-2 text-xs font-semibold text-slate-700 border border-slate-300 rounded-lg disabled:opacity-60"
             >
-              Sign Out
+              {signingOut ? 'Signing Out...' : 'Sign Out'}
             </button>
           </div>
         </div>
@@ -689,11 +690,12 @@ export const AdminDashboard: React.FC = () => {
           </Link>
           <button
             type="button"
-            onClick={() => signOut()}
-            className="w-full flex items-center justify-center gap-2 px-3 py-2 text-xs font-medium text-slate-300 hover:text-white hover:bg-slate-900 rounded-lg"
+            disabled={signingOut}
+            onClick={() => void signOut()}
+            className="w-full flex items-center justify-center gap-2 px-3 py-2 text-xs font-medium text-slate-300 hover:text-white hover:bg-slate-900 disabled:opacity-60 rounded-lg"
           >
             <LogOut className="w-3.5 h-3.5" />
-            <span>Sign Out</span>
+            <span>{signingOut ? 'Signing Out...' : 'Sign Out'}</span>
           </button>
         </div>
       </aside>

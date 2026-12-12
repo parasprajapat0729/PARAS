@@ -93,6 +93,7 @@ export const SupplierPortal: React.FC = () => {
     supplierProfile,
     loading,
     signingIn,
+    signingOut,
     authError,
     authErrorCode,
     isStaff,
@@ -181,7 +182,14 @@ export const SupplierPortal: React.FC = () => {
 
   // Attach real-time Firestore listeners ONLY when authenticated
   useEffect(() => {
-    if (!firebaseUser) return;
+    if (!firebaseUser) {
+      setOffers([]);
+      setQuotations([]);
+      setPurchases([]);
+      setPickups([]);
+      setNotifications([]);
+      return;
+    }
     const uid = firebaseUser.uid;
 
     const unsubOffers = onSnapshot(
@@ -738,11 +746,12 @@ export const SupplierPortal: React.FC = () => {
           )}
           <button
             type="button"
-            onClick={() => signOut()}
-            className="w-full flex items-center justify-center gap-2 px-3 py-2 text-xs font-medium text-slate-300 hover:text-white hover:bg-slate-900 rounded-lg"
+            disabled={signingOut}
+            onClick={() => void signOut()}
+            className="w-full flex items-center justify-center gap-2 px-3 py-2 text-xs font-medium text-slate-300 hover:text-white hover:bg-slate-900 disabled:opacity-60 rounded-lg"
           >
             <LogOut className="w-3.5 h-3.5" />
-            <span>Sign Out</span>
+            <span>{signingOut ? 'Signing Out...' : 'Sign Out'}</span>
           </button>
         </div>
       </aside>
@@ -1907,10 +1916,11 @@ export const SupplierPortal: React.FC = () => {
               </div>
               <button
                 type="button"
-                onClick={() => signOut()}
-                className="px-4 py-2 text-xs font-semibold text-red-800 border border-red-200 hover:bg-red-50 rounded-lg"
+                disabled={signingOut}
+                onClick={() => void signOut()}
+                className="px-4 py-2 text-xs font-semibold text-red-800 border border-red-200 hover:bg-red-50 disabled:opacity-60 rounded-lg"
               >
-                Sign Out of Supplier Portal
+                {signingOut ? 'Signing Out...' : 'Sign Out of Supplier Portal'}
               </button>
             </div>
           )}

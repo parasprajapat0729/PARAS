@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
 import {
   getRedirectResult,
   onAuthStateChanged,
@@ -39,6 +39,7 @@ interface AuthContextValue {
   supplierProfile: SupplierProfile | null;
   loading: boolean;
   signingIn: boolean;
+  signingOut: boolean;
   authError: string | null;
   authErrorCode: string | null;
   isStaff: boolean;
@@ -110,12 +111,26 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [supplierProfile, setSupplierProfile] = useState<SupplierProfile | null>(null);
   const [loading, setLoading] = useState(true);
   const [signingIn, setSigningIn] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
   const [authErrorCode, setAuthErrorCode] = useState<string | null>(null);
 
+  const unsubSupplierRef = useRef<(() => void) | null>(null);
+  const unsubUserRef = useRef<(() => void) | null>(null);
+  const signingOutRef = useRef(false);
+
+  const detachProfileListeners = () => {
+    if (unsubSupplierRef.current) {
+      unsubSupplierRef.current();
+      unsubSupplierRef.current = null;
+    }
+    if (unsubUserRef.current) {
+      unsubUserRef.current();
+      unsubUserRef.current = null;
+    }
+  };
+
   useEffect(() => {
-    let unsubSupplier: (() => void) | null = null;
-    let unsubUser: (() => void) | null = null;
     let mounted = true;
 
     // Resolve any pending redirect sign-in result gracefully
@@ -129,16 +144,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     });
 
     const unsubAuth = onAuthStateChanged(auth, async (fbUser) => {
-      if (unsubSupplier) {
-        unsubSupplier();
-        unsubSupplier = null;
-      }
-      if (unsubUser) {
-        unsubUser();
-        unsubUser = null;
-      }
+      detachProfileListeners();
 
-      if (!fbUser) {
+      if (!fbUser || signingOutRef.current) {
         setFirebaseUser(null);
         setUserProfile(null);
         setSupplierProfile(null);
@@ -155,6 +163,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         const userRef = doc(db, 'users', fbUser.uid);
         const snap = await getDoc(userRef);
 
+        if (signingOutRef.current) return;
+
         if (!snap.exists()) {
           const isBootstrap =
             fbUser.emailVerified && fbUser.email === BOOTSTRAP_ADMIN_EMAIL;
@@ -170,7 +180,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           });
         }
 
-        unsubUser = onSnapshot(
+        if (signingOutRef.current) return;
+
+        unsubUserRef.current = onSnapshot(
           userRef,
           (docSnap) => {
             if (docSnap.exists()) {
@@ -178,12 +190,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             }
           },
           (err) => {
-            console.warn('User profile listener warning:', err);
+            if (!signingOutRef.current) {
+              console.warn('User profile listener warning:', err);
+            }
           }
         );
 
         const supplierRef = doc(db, 'suppliers', fbUser.uid);
-        unsubSupplier = onSnapshot(
+        unsubSupplierRef.current = onSnapshot(
           supplierRef,
           (docSnap) => {
             if (docSnap.exists()) {
@@ -194,11 +208,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             setLoading(false);
           },
           (err) => {
-            console.warn('Supplier profile listener warning:', err);
+            if (!signingOutRef.current) {
+              console.warn('Supplier profile listener warning:', err);
+            }
             setLoading(false);
           }
         );
       } catch (err) {
+        if (signingOutRef.current) return;
         console.error('Auth synchronization error:', err);
         setAuthError(
           err instanceof Error
@@ -212,13 +229,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return () => {
       mounted = false;
       unsubAuth();
-      if (unsubSupplier) unsubSupplier();
-      if (unsubUser) unsubUser();
+      detachProfileListeners();
     };
   }, []);
 
   const signInWithGoogle = async () => {
-    if (signingIn) return;
+    if (signingIn || signingOut) return;
     setAuthError(null);
     setAuthErrorCode(null);
     setSigningIn(true);
@@ -245,7 +261,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const signInWithGoogleRedirect = async () => {
-    if (signingIn) return;
+    if (signingIn || signingOut) return;
     setAuthError(null);
     setAuthErrorCode(null);
     setSigningIn(true);
@@ -260,9 +276,34 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const signOut = async () => {
-    await firebaseSignOut(auth);
+    if (signingOutRef.current) return;
+    signingOutRef.current = true;
+    setSigningOut(true);
+    setAuthError(null);
+    setAuthErrorCode(null);
+
+    // 1. Detach AuthContext Firestore listeners immediately before revoking auth
+    detachProfileListeners();
+
+    // 2. Clear user state first so SupplierPortal / AdminDashboard unmount and
+    //    unsubscribe all their Firestore onSnapshot listeners cleanly while token is still valid
+    setFirebaseUser(null);
     setUserProfile(null);
     setSupplierProfile(null);
+
+    // 3. Yield briefly so React effect cleanups finish unsubscribing Firestore listeners
+    await new Promise((resolve) => setTimeout(resolve, 80));
+
+    // 4. Sign out from Firebase Auth cleanly
+    try {
+      await firebaseSignOut(auth);
+    } catch (err) {
+      console.warn('Firebase signOut warning:', err);
+    } finally {
+      signingOutRef.current = false;
+      setSigningOut(false);
+      setLoading(false);
+    }
   };
 
   const refreshSupplierProfile = async () => {
@@ -296,6 +337,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         supplierProfile,
         loading,
         signingIn,
+        signingOut,
         authError,
         authErrorCode,
         isStaff,
