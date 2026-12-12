@@ -457,7 +457,7 @@ export const AdminCmsAndReports: React.FC<AdminCmsAndReportsProps> = ({
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1">Category</label>
               <select value={certCategory} onChange={(e) => setCertCategory(e.target.value)} className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-lg">
-                {['CPCB Registration', 'Consent to Establish', 'Consent to Operate', 'Hazardous Waste Rules', 'ISO Certification', 'Other Regulatory'].map((c) => (
+                {['EPR Authorisation', 'CPCB Registration', 'Consent to Establish', 'Consent to Operate', 'Hazardous Waste Rules', 'ISO Certification', 'Other Regulatory'].map((c) => (
                   <option key={c} value={c}>{c}</option>
                 ))}
               </select>
@@ -477,7 +477,7 @@ export const AdminCmsAndReports: React.FC<AdminCmsAndReportsProps> = ({
           <div className="divide-y divide-slate-200">
             {certificates.length === 0 ? (
               <p className="text-xs text-slate-500 py-4">
-                No custom Firestore certificates uploaded yet (default regulatory and ISO 9001, 14001, 45001, 27001 &amp; 50001 certificates are displayed publicly until you add records here).
+                No custom Firestore certificates uploaded yet (default EPR authorisations for E-Waste, Plastic Waste &amp; Battery Waste, HSPCB approvals, and ISO 9001, 14001, 45001, 27001 &amp; 50001 certificates are displayed publicly until you add records here).
               </p>
             ) : (
               certificates.map((cert) => (

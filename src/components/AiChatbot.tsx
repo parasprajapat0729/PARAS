@@ -49,21 +49,6 @@ function renderFormattedMessage(text: string): React.ReactNode {
   );
 }
 
-const STARTER_PROMPTS = {
-  en: [
-    'What e-waste items do you accept?',
-    'How can I sell electronic scrap?',
-    'What ISO & CPCB certifications do you have?',
-    'Where is your recycling plant located?',
-  ],
-  hi: [
-    'आप कौन सा ई-वेस्ट स्वीकार करते हैं?',
-    'मैं अपना इलेक्ट्रॉनिक स्क्रैप कैसे बेचूं?',
-    'आपके पास कौन से ISO और CPCB प्रमाणन हैं?',
-    'आपका रीसाइक्लिंग प्लांट कहाँ स्थित है?',
-  ],
-};
-
 export const AiChatbot: React.FC = () => {
   const { lang, localizePath, pick } = useLanguage();
   const [isOpen, setIsOpen] = useState(false);
@@ -165,11 +150,9 @@ export const AiChatbot: React.FC = () => {
   };
 
   const greetingText = pick(
-    'Hello! Welcome to AVITAAS Recycling Hub. Ask me anything about our e-waste recycling services, accepted materials, ISO & CPCB compliance, or how to sell your electronic and industrial scrap.',
-    'नमस्ते! अवितास रीसाइक्लिंग हब में आपका स्वागत है। आप हमारी ई-वेस्ट रीसाइक्लिंग सेवाओं, स्वीकार्य सामग्री, ISO व CPCB प्रमाणन या अपना स्क्रैप बेचने के बारे में कुछ भी पूछ सकते हैं।'
+    'Hello! Ask anything you want about AVITAAS Recycling Hub (avitaasrecycling.com) — our services, EPR for E-Waste, Plastic Waste & Battery Waste, certifications, or how to sell your waste.',
+    'नमस्ते! अवितास रीसाइक्लिंग हब (avitaasrecycling.com) के बारे में जो चाहें पूछें — हमारी सेवाएं, ई-वेस्ट, प्लास्टिक वेस्ट और बैटरी वेस्ट के लिए ईपीआर (EPR), प्रमाणन या स्क्रैप बिक्री।'
   );
-
-  const starters = lang === 'hi' ? STARTER_PROMPTS.hi : STARTER_PROMPTS.en;
 
   return (
     <div className="fixed bottom-5 right-5 z-50 flex flex-col items-end">
@@ -195,7 +178,7 @@ export const AiChatbot: React.FC = () => {
                   {pick('AVITAAS AI Assistant', 'अवितास एआई सहायक')}
                 </p>
                 <p className="text-[11px] text-emerald-300 truncate">
-                  {pick('E-Waste & B2B Recycling Desk', 'ई-वेस्ट एवं बी2बी रीसाइक्लिंग सहायता')}
+                  avitaasrecycling.com
                 </p>
               </div>
             </div>
@@ -233,27 +216,6 @@ export const AiChatbot: React.FC = () => {
                 {greetingText}
               </div>
             </div>
-
-            {/* Starter Prompt Suggestions */}
-            {messages.length === 0 && (
-              <div className="pl-9 space-y-2">
-                <p className="text-[11px] font-semibold text-slate-500">
-                  {pick('Quick questions:', 'त्वरित प्रश्न:')}
-                </p>
-                <div className="flex flex-col gap-1.5">
-                  {starters.map((prompt) => (
-                    <button
-                      key={prompt}
-                      type="button"
-                      onClick={() => sendMessage(prompt)}
-                      className="text-left text-xs text-emerald-950 bg-white hover:bg-emerald-50 border border-slate-200 hover:border-emerald-300 rounded-lg px-3 py-2 transition-colors"
-                    >
-                      {prompt}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
 
             {/* Conversation History */}
             {messages.map((msg) => (
@@ -345,7 +307,7 @@ export const AiChatbot: React.FC = () => {
               onChange={(e) => setInput(e.target.value)}
               maxLength={1000}
               disabled={loading}
-              placeholder={pick('Ask about e-waste, services, or selling...', 'ई-वेस्ट, सेवाओं या बिक्री के बारे में पूछें...')}
+              placeholder={pick('Ask what you want...', 'जो चाहें पूछें...')}
               className="flex-1 px-3 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-800 focus:bg-white"
             />
             <button
