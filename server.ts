@@ -1,4 +1,5 @@
 import 'dotenv/config';
+import crypto from 'crypto';
 import express from 'express';
 import type { Request, Response } from 'express';
 import fs from 'fs';
@@ -23,9 +24,195 @@ const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 // In-memory rate limiters
 const rateBuckets = new Map<string, { count: number; resetAt: number }>();
 const chatRateBuckets = new Map<string, { count: number; resetAt: number }>();
+const twoFaRateBuckets = new Map<string, { count: number; resetAt: number }>();
 const RATE_LIMIT_MAX = 10;
 const CHAT_RATE_LIMIT_MAX = 25;
+const TWO_FA_RATE_LIMIT_MAX = 20;
 const RATE_LIMIT_WINDOW_MS = 15 * 60 * 1000;
+
+// Server-side 2FA signing secret (uses process.env.SESSION_SECRET or ephemeral CSPRNG fallback)
+const TWO_FA_SIGNING_KEY = process.env.SESSION_SECRET?.trim()
+  ? Buffer.from(process.env.SESSION_SECRET.trim(), 'utf8')
+  : crypto.randomBytes(32);
+
+interface FirebaseAppletConfig {
+  apiKey?: string;
+}
+
+let cachedFirebaseApiKey: string | null = null;
+function getFirebaseWebApiKey(): string | null {
+  if (cachedFirebaseApiKey) return cachedFirebaseApiKey;
+  try {
+    const raw = fs.readFileSync(path.resolve(__dirname, 'firebase-applet-config.json'), 'utf8');
+    const parsed = JSON.parse(raw) as FirebaseAppletConfig;
+    if (typeof parsed.apiKey === 'string' && parsed.apiKey.trim()) {
+      cachedFirebaseApiKey = parsed.apiKey.trim();
+      return cachedFirebaseApiKey;
+    }
+  } catch {
+    // Config missing
+  }
+  return null;
+}
+
+interface VerifiedFirebaseIdentity {
+  uid: string;
+  email: string;
+  emailVerified: boolean;
+}
+
+async function verifyFirebaseBearerToken(req: Request): Promise<VerifiedFirebaseIdentity | null> {
+  const authHeader = req.headers.authorization;
+  if (!authHeader || !authHeader.startsWith('Bearer ')) {
+    return null;
+  }
+  const idToken = authHeader.slice(7).trim();
+  if (!idToken || idToken.length > 4096) {
+    return null;
+  }
+  const apiKey = getFirebaseWebApiKey();
+  if (!apiKey) {
+    return null;
+  }
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 5000);
+  try {
+    const resp = await fetch(
+      `https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${encodeURIComponent(apiKey)}`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        signal: controller.signal,
+        body: JSON.stringify({ idToken }),
+      }
+    );
+    if (!resp.ok) return null;
+    const data = (await resp.json()) as {
+      users?: Array<{ localId?: string; email?: string; emailVerified?: boolean }>;
+    };
+    const user = data.users?.[0];
+    if (!user?.localId || !user?.email) return null;
+    return {
+      uid: user.localId,
+      email: user.email,
+      emailVerified: Boolean(user.emailVerified),
+    };
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+// RFC 4648 Base32 & RFC 6238 TOTP helpers (160-bit secrets, 30s steps, timing-safe check)
+const BASE32_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+
+function encodeBase32(buf: Buffer): string {
+  let bits = 0;
+  let value = 0;
+  let out = '';
+  for (let i = 0; i < buf.length; i++) {
+    value = (value << 8) | buf[i];
+    bits += 8;
+    while (bits >= 5) {
+      out += BASE32_CHARS[(value >>> (bits - 5)) & 31];
+      bits -= 5;
+    }
+  }
+  if (bits > 0) {
+    out += BASE32_CHARS[(value << (5 - bits)) & 31];
+  }
+  return out;
+}
+
+function decodeBase32(input: string): Buffer {
+  const cleaned = input.toUpperCase().replace(/[^A-Z2-7]/g, '');
+  let bits = 0;
+  let value = 0;
+  const bytes: number[] = [];
+  for (let i = 0; i < cleaned.length; i++) {
+    const idx = BASE32_CHARS.indexOf(cleaned[i]);
+    if (idx === -1) continue;
+    value = (value << 5) | idx;
+    bits += 5;
+    if (bits >= 8) {
+      bytes.push((value >>> (bits - 8)) & 0xff);
+      bits -= 8;
+    }
+  }
+  return Buffer.from(bytes);
+}
+
+function computeTotpCode(secretBase32: string, step: number): string {
+  const key = decodeBase32(secretBase32);
+  const counter = Buffer.alloc(8);
+  counter.writeUInt32BE(Math.floor(step / 0x100000000), 0);
+  counter.writeUInt32BE(step >>> 0, 4);
+  const hmac = crypto.createHmac('sha1', key).update(counter).digest();
+  const offset = hmac[hmac.length - 1] & 0x0f;
+  const code =
+    ((hmac[offset] & 0x7f) << 24) |
+    ((hmac[offset + 1] & 0xff) << 16) |
+    ((hmac[offset + 2] & 0xff) << 8) |
+    (hmac[offset + 3] & 0xff);
+  return String(code % 1_000_000).padStart(6, '0');
+}
+
+function timingSafeDigitsEqual(a: string, b: string): boolean {
+  const bufA = Buffer.from(a, 'utf8');
+  const bufB = Buffer.from(b, 'utf8');
+  if (bufA.length !== bufB.length) return false;
+  return crypto.timingSafeEqual(bufA, bufB);
+}
+
+function hashOtpCode(uid: string, code: string): string {
+  return crypto
+    .createHmac('sha256', TWO_FA_SIGNING_KEY)
+    .update(`${uid}:${code}`)
+    .digest('hex');
+}
+
+interface TotpRecord {
+  secretBase32: string;
+  confirmed: boolean;
+  lastUsedStep: number;
+  failedAttempts: number;
+  lockedUntil: number;
+}
+
+interface EmailOtpRecord {
+  codeHash: string;
+  expiresAt: number;
+  attempts: number;
+  lastSentAt: number;
+}
+
+const totpStore = new Map<string, TotpRecord>();
+const emailOtpStore = new Map<string, EmailOtpRecord>();
+const verifiedTwoFactorTokens = new Map<string, { uid: string; expiresAt: number }>();
+
+function issueTwoFactorSessionToken(uid: string): string {
+  const nonce = crypto.randomBytes(24).toString('base64url');
+  const expiresAt = Date.now() + 8 * 60 * 60 * 1000;
+  const sig = crypto
+    .createHmac('sha256', TWO_FA_SIGNING_KEY)
+    .update(`${uid}.${nonce}.${expiresAt}`)
+    .digest('base64url');
+  const token = `${nonce}.${sig}`;
+  verifiedTwoFactorTokens.set(token, { uid, expiresAt });
+  // Prune expired tokens periodically
+  if (verifiedTwoFactorTokens.size > 500) {
+    const now = Date.now();
+    for (const [k, v] of verifiedTwoFactorTokens.entries()) {
+      if (v.expiresAt <= now) verifiedTwoFactorTokens.delete(k);
+    }
+  }
+  return token;
+}
+
+function isTwoFaRateLimited(key: string): boolean {
+  return checkRateLimit(twoFaRateBuckets, key, TWO_FA_RATE_LIMIT_MAX);
+}
 
 function checkRateLimit(
   buckets: Map<string, { count: number; resetAt: number }>,
@@ -432,6 +619,284 @@ async function startServer() {
             : 'Unable to reach the AI assistant right now. Please try again or call +91 9091555551.',
       });
     }
+  });
+
+  // -------------------------------------------------------------------------
+  // Supplier Portal Two-Factor Authentication (2FA) Routes
+  // Verified against Firebase Auth ID token; required on every login & logout
+  // -------------------------------------------------------------------------
+  app.post('/api/auth/2fa/status', async (req: Request, res: Response) => {
+    const identity = await verifyFirebaseBearerToken(req);
+    if (!identity) {
+      res.status(401).json({ error: 'Authentication required.' });
+      return;
+    }
+
+    const record = totpStore.get(identity.uid);
+    const smtpReady = Boolean(process.env.SMTP_USER?.trim() && process.env.SMTP_PASS?.trim());
+
+    res.status(200).json({
+      totpEnrolled: Boolean(record?.confirmed),
+      emailOtpAvailable: smtpReady,
+      email: identity.email,
+    });
+  });
+
+  app.post('/api/auth/2fa/totp/setup', async (req: Request, res: Response) => {
+    const clientIp =
+      (typeof req.headers['x-forwarded-for'] === 'string'
+        ? req.headers['x-forwarded-for'].split(',')[0].trim()
+        : req.ip) || 'unknown';
+
+    if (isTwoFaRateLimited(`setup:${clientIp}`)) {
+      res.status(429).json({ error: 'Too many setup attempts. Please wait a few minutes.' });
+      return;
+    }
+
+    const identity = await verifyFirebaseBearerToken(req);
+    if (!identity) {
+      res.status(401).json({ error: 'Authentication required.' });
+      return;
+    }
+
+    const body = req.body && typeof req.body === 'object' ? (req.body as Record<string, unknown>) : {};
+    const forceReset = body.reset === true;
+    const existing = totpStore.get(identity.uid);
+
+    let secretBase32 = existing?.secretBase32;
+    if (!secretBase32 || !existing?.confirmed || forceReset) {
+      secretBase32 = encodeBase32(crypto.randomBytes(20));
+      totpStore.set(identity.uid, {
+        secretBase32,
+        confirmed: false,
+        lastUsedStep: -1,
+        failedAttempts: 0,
+        lockedUntil: 0,
+      });
+    }
+
+    const issuer = 'AVITAAS Supplier Portal';
+    const label = encodeURIComponent(`${issuer}:${identity.email}`);
+    const otpauthUri = `otpauth://totp/${label}?secret=${secretBase32}&issuer=${encodeURIComponent(issuer)}&algorithm=SHA1&digits=6&period=30`;
+
+    res.status(200).json({
+      secret: secretBase32,
+      otpauthUri,
+      issuer,
+    });
+  });
+
+  app.post('/api/auth/2fa/totp/verify', async (req: Request, res: Response) => {
+    const clientIp =
+      (typeof req.headers['x-forwarded-for'] === 'string'
+        ? req.headers['x-forwarded-for'].split(',')[0].trim()
+        : req.ip) || 'unknown';
+
+    if (isTwoFaRateLimited(`verify:${clientIp}`)) {
+      res.status(429).json({ error: 'Too many verification attempts. Please try again later.' });
+      return;
+    }
+
+    const identity = await verifyFirebaseBearerToken(req);
+    if (!identity) {
+      res.status(401).json({ error: 'Authentication required.' });
+      return;
+    }
+
+    const body = req.body && typeof req.body === 'object' ? (req.body as Record<string, unknown>) : null;
+    const code = typeof body?.code === 'string' ? body.code.replace(/\s+/g, '') : '';
+    if (!/^\d{6}$/.test(code)) {
+      res.status(400).json({ error: 'Please enter a valid 6-digit verification code.' });
+      return;
+    }
+
+    const record = totpStore.get(identity.uid);
+    if (!record) {
+      res.status(400).json({ error: 'Authenticator setup not initialized. Please generate a new QR code.' });
+      return;
+    }
+
+    const now = Date.now();
+    if (record.lockedUntil > now) {
+      const waitSec = Math.ceil((record.lockedUntil - now) / 1000);
+      res.status(429).json({ error: `Too many invalid codes. Please wait ${waitSec} seconds and try again.` });
+      return;
+    }
+
+    const currentStep = Math.floor(now / 1000 / 30);
+    let matchedStep: number | null = null;
+    for (let offset = -1; offset <= 1; offset++) {
+      const step = currentStep + offset;
+      const expected = computeTotpCode(record.secretBase32, step);
+      if (timingSafeDigitsEqual(expected, code)) {
+        matchedStep = step;
+        break;
+      }
+    }
+
+    if (matchedStep === null) {
+      record.failedAttempts += 1;
+      if (record.failedAttempts >= 5) {
+        record.lockedUntil = now + 5 * 60 * 1000;
+        record.failedAttempts = 0;
+      }
+      res.status(400).json({ error: 'Invalid 6-digit authenticator code. Please check your app and try again.' });
+      return;
+    }
+
+    if (matchedStep <= record.lastUsedStep) {
+      res.status(400).json({ error: 'This code was already used. Please wait for the next 6-digit code in your authenticator app.' });
+      return;
+    }
+
+    record.confirmed = true;
+    record.lastUsedStep = matchedStep;
+    record.failedAttempts = 0;
+    record.lockedUntil = 0;
+
+    const sessionToken = issueTwoFactorSessionToken(identity.uid);
+    res.status(200).json({ verified: true, token: sessionToken });
+  });
+
+  app.post('/api/auth/2fa/email/send', async (req: Request, res: Response) => {
+    const clientIp =
+      (typeof req.headers['x-forwarded-for'] === 'string'
+        ? req.headers['x-forwarded-for'].split(',')[0].trim()
+        : req.ip) || 'unknown';
+
+    if (isTwoFaRateLimited(`email-send:${clientIp}`)) {
+      res.status(429).json({ error: 'Too many code requests. Please wait a few minutes.' });
+      return;
+    }
+
+    const identity = await verifyFirebaseBearerToken(req);
+    if (!identity) {
+      res.status(401).json({ error: 'Authentication required.' });
+      return;
+    }
+
+    const transporter = createMailTransporter();
+    if (!transporter) {
+      res.status(503).json({
+        error: 'Email OTP delivery requires SMTP configuration in Settings > Secrets. Please use the Authenticator App tab for instant 2FA.',
+        code: 'smtp_not_configured',
+      });
+      return;
+    }
+
+    const existing = emailOtpStore.get(identity.uid);
+    const now = Date.now();
+    if (existing && now - existing.lastSentAt < 30_000) {
+      const waitSec = Math.ceil((30_000 - (now - existing.lastSentAt)) / 1000);
+      res.status(429).json({ error: `Please wait ${waitSec} seconds before requesting another email code.` });
+      return;
+    }
+
+    const otpCode = String(crypto.randomInt(100000, 1000000));
+    const codeHash = hashOtpCode(identity.uid, otpCode);
+    emailOtpStore.set(identity.uid, {
+      codeHash,
+      expiresAt: now + 5 * 60 * 1000,
+      attempts: 0,
+      lastSentAt: now,
+    });
+
+    try {
+      const fromAddress = process.env.SMTP_USER?.trim() || DEFAULT_RECIPIENTS[0];
+      await transporter.sendMail({
+        from: `"AVITAAS Supplier Portal" <${fromAddress}>`,
+        to: identity.email,
+        subject: 'AVITAAS Supplier Portal — Your 6-Digit Login Verification Code',
+        text: `Your AVITAAS Supplier Portal two-factor verification code is: ${otpCode}\n\nThis code expires in 5 minutes. If you did not request this login, you can safely ignore this email.`,
+        html: `
+          <div style="font-family:Arial,sans-serif;max-width:520px;margin:0 auto;border:1px solid #cbd5e1;border-radius:8px;overflow:hidden;">
+            <div style="background:#064e3b;color:#ffffff;padding:18px 22px;">
+              <h2 style="margin:0;font-size:17px;">AVITAAS Supplier Portal — 2FA Verification</h2>
+            </div>
+            <div style="padding:22px;background:#ffffff;color:#0f172a;">
+              <p style="margin:0 0 12px;font-size:14px;">Enter the 6-digit verification code below to complete your sign-in:</p>
+              <div style="font-family:monospace;font-size:28px;font-weight:800;letter-spacing:6px;padding:14px 18px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:6px;text-align:center;color:#064e3b;">
+                ${escapeHtml(otpCode)}
+              </div>
+              <p style="margin:14px 0 0;font-size:12px;color:#64748b;">This single-use code expires in 5 minutes. A fresh verification code is required after every logout.</p>
+            </div>
+          </div>
+        `,
+      });
+      res.status(200).json({ sent: true, expiresInSeconds: 300 });
+    } catch (err) {
+      console.error('Failed to send 2FA email OTP:', err instanceof Error ? err.message : 'SMTP error');
+      emailOtpStore.delete(identity.uid);
+      res.status(502).json({
+        error: 'Unable to send verification email right now. Please try the Authenticator App tab instead.',
+      });
+    }
+  });
+
+  app.post('/api/auth/2fa/email/verify', async (req: Request, res: Response) => {
+    const clientIp =
+      (typeof req.headers['x-forwarded-for'] === 'string'
+        ? req.headers['x-forwarded-for'].split(',')[0].trim()
+        : req.ip) || 'unknown';
+
+    if (isTwoFaRateLimited(`email-verify:${clientIp}`)) {
+      res.status(429).json({ error: 'Too many verification attempts. Please wait a few minutes.' });
+      return;
+    }
+
+    const identity = await verifyFirebaseBearerToken(req);
+    if (!identity) {
+      res.status(401).json({ error: 'Authentication required.' });
+      return;
+    }
+
+    const body = req.body && typeof req.body === 'object' ? (req.body as Record<string, unknown>) : null;
+    const code = typeof body?.code === 'string' ? body.code.replace(/\s+/g, '') : '';
+    if (!/^\d{6}$/.test(code)) {
+      res.status(400).json({ error: 'Please enter a valid 6-digit verification code.' });
+      return;
+    }
+
+    const challenge = emailOtpStore.get(identity.uid);
+    if (!challenge || challenge.expiresAt <= Date.now()) {
+      emailOtpStore.delete(identity.uid);
+      res.status(400).json({ error: 'Verification code has expired. Please request a new code.' });
+      return;
+    }
+
+    const expectedHash = hashOtpCode(identity.uid, code);
+    const isMatch = timingSafeDigitsEqual(challenge.codeHash, expectedHash);
+    if (!isMatch) {
+      challenge.attempts += 1;
+      if (challenge.attempts >= 5) {
+        emailOtpStore.delete(identity.uid);
+        res.status(429).json({ error: 'Too many incorrect attempts. Please request a fresh verification code.' });
+        return;
+      }
+      res.status(400).json({ error: 'Invalid verification code. Please check your email and try again.' });
+      return;
+    }
+
+    emailOtpStore.delete(identity.uid);
+    const sessionToken = issueTwoFactorSessionToken(identity.uid);
+    res.status(200).json({ verified: true, token: sessionToken });
+  });
+
+  app.post('/api/auth/2fa/logout', async (req: Request, res: Response) => {
+    const identity = await verifyFirebaseBearerToken(req);
+    const body = req.body && typeof req.body === 'object' ? (req.body as Record<string, unknown>) : null;
+    const token = typeof body?.token === 'string' ? body.token.trim() : '';
+
+    if (token && verifiedTwoFactorTokens.has(token)) {
+      const entry = verifiedTwoFactorTokens.get(token);
+      if (!identity || entry?.uid === identity.uid) {
+        verifiedTwoFactorTokens.delete(token);
+      }
+    }
+    if (identity) {
+      emailOtpStore.delete(identity.uid);
+    }
+    res.status(200).json({ revoked: true });
   });
 
   if (!IS_PROD) {

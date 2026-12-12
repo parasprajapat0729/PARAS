@@ -43,6 +43,7 @@ import {
 import { downloadPurchaseOrderPdf, downloadQuotationPdf } from '../../lib/pdfExport';
 import { SeoHead } from '../../components/SeoHead';
 import { SellWasteForm } from '../../components/SellWasteForm';
+import { SupplierTwoFactorGate } from '../../components/SupplierTwoFactorGate';
 import { SupplierOfferForm } from './SupplierOfferForm';
 import {
   AppNotification,
@@ -94,6 +95,7 @@ export const SupplierPortal: React.FC = () => {
     loading,
     signingIn,
     signingOut,
+    twoFactorVerified,
     authError,
     authErrorCode,
     isStaff,
@@ -180,9 +182,9 @@ export const SupplierPortal: React.FC = () => {
     }
   }, [supplierProfile, firebaseUser]);
 
-  // Attach real-time Firestore listeners ONLY when authenticated
+  // Attach real-time Firestore listeners ONLY when authenticated AND 2FA verified
   useEffect(() => {
-    if (!firebaseUser) {
+    if (!firebaseUser || !twoFactorVerified) {
       setOffers([]);
       setQuotations([]);
       setPurchases([]);
@@ -253,7 +255,7 @@ export const SupplierPortal: React.FC = () => {
       unsubPickups();
       unsubNotifs();
     };
-  }, [firebaseUser]);
+  }, [firebaseUser, twoFactorVerified]);
 
   const unreadCount = useMemo(
     () => notifications.filter((n) => !n.isRead).length,
@@ -654,6 +656,7 @@ export const SupplierPortal: React.FC = () => {
             )}
 
             <div className="mt-6 pt-5 border-t border-slate-200 text-xs text-slate-500 space-y-1.5">
+              <p>· Two-Factor Authentication (2FA) required on every sign-in &amp; after every logout</p>
               <p>· Access-controlled KYC &amp; bank metadata under DPDP safeguards</p>
               <p>· Unique Offer IDs, versioned quotations &amp; downloadable PDFs</p>
               <p>· ERP-ready transaction audit trail</p>
@@ -662,6 +665,11 @@ export const SupplierPortal: React.FC = () => {
         </div>
       </div>
     );
+  }
+
+  // Factor 2 Gate: Strictly require Two-Factor Authentication on every login & after every logout
+  if (!twoFactorVerified) {
+    return <SupplierTwoFactorGate />;
   }
 
   // Sidebar menu (All 11 PRD Supplier Dashboard sections)
@@ -1913,6 +1921,12 @@ export const SupplierPortal: React.FC = () => {
                     </button>
                   </div>
                 </div>
+              </div>
+              <div className="p-3.5 bg-emerald-50 border border-emerald-200 rounded-lg text-xs text-emerald-950 flex items-center gap-2.5">
+                <ShieldCheck className="w-4 h-4 text-emerald-800 shrink-0" />
+                <span>
+                  Two-Factor Authentication (2FA) is active for this session and will be required again after you sign out.
+                </span>
               </div>
               <button
                 type="button"

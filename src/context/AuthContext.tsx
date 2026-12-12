@@ -40,6 +40,7 @@ interface AuthContextValue {
   loading: boolean;
   signingIn: boolean;
   signingOut: boolean;
+  twoFactorVerified: boolean;
   authError: string | null;
   authErrorCode: string | null;
   isStaff: boolean;
@@ -47,6 +48,7 @@ interface AuthContextValue {
   isSuperAdmin: boolean;
   signInWithGoogle: () => Promise<void>;
   signInWithGoogleRedirect: () => Promise<void>;
+  markTwoFactorVerified: (token: string) => void;
   signOut: () => Promise<void>;
   refreshSupplierProfile: () => Promise<void>;
 }
@@ -112,12 +114,17 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [loading, setLoading] = useState(true);
   const [signingIn, setSigningIn] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
+  // Kept strictly in React memory (never persisted to localStorage/sessionStorage)
+  // so 2FA is strictly required on every fresh login and after every logout.
+  const [twoFactorVerified, setTwoFactorVerified] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
   const [authErrorCode, setAuthErrorCode] = useState<string | null>(null);
 
   const unsubSupplierRef = useRef<(() => void) | null>(null);
   const unsubUserRef = useRef<(() => void) | null>(null);
   const signingOutRef = useRef(false);
+  const twoFactorTokenRef = useRef<string | null>(null);
+  const verifiedUidRef = useRef<string | null>(null);
 
   const detachProfileListeners = () => {
     if (unsubSupplierRef.current) {
@@ -133,7 +140,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   useEffect(() => {
     let mounted = true;
 
-    // Resolve any pending redirect sign-in result gracefully
     getRedirectResult(auth).catch((err) => {
       if (!mounted) return;
       const formatted = formatAuthError(err);
@@ -150,8 +156,17 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         setFirebaseUser(null);
         setUserProfile(null);
         setSupplierProfile(null);
+        setTwoFactorVerified(false);
+        twoFactorTokenRef.current = null;
+        verifiedUidRef.current = null;
         setLoading(false);
         return;
+      }
+
+      // Require fresh 2FA whenever a new login session or different UID authenticates
+      if (verifiedUidRef.current !== fbUser.uid) {
+        setTwoFactorVerified(false);
+        twoFactorTokenRef.current = null;
       }
 
       setLoading(true);
@@ -233,10 +248,20 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     };
   }, []);
 
+  const markTwoFactorVerified = (token: string) => {
+    if (!firebaseUser) return;
+    twoFactorTokenRef.current = token;
+    verifiedUidRef.current = firebaseUser.uid;
+    setTwoFactorVerified(true);
+  };
+
   const signInWithGoogle = async () => {
     if (signingIn || signingOut) return;
     setAuthError(null);
     setAuthErrorCode(null);
+    setTwoFactorVerified(false);
+    twoFactorTokenRef.current = null;
+    verifiedUidRef.current = null;
     setSigningIn(true);
     try {
       await signInWithPopup(auth, googleProvider);
@@ -264,6 +289,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (signingIn || signingOut) return;
     setAuthError(null);
     setAuthErrorCode(null);
+    setTwoFactorVerified(false);
+    twoFactorTokenRef.current = null;
+    verifiedUidRef.current = null;
     setSigningIn(true);
     try {
       await signInWithRedirect(auth, googleProvider);
@@ -282,19 +310,49 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setAuthError(null);
     setAuthErrorCode(null);
 
-    // 1. Detach AuthContext Firestore listeners immediately before revoking auth
+    const activeUser = auth.currentUser;
+    const activeToken = twoFactorTokenRef.current;
+
+    // 1. Clear 2FA state immediately so next login strictly requires fresh 2FA
+    setTwoFactorVerified(false);
+    twoFactorTokenRef.current = null;
+    verifiedUidRef.current = null;
+
+    // 2. Best-effort server-side 2FA session revocation before signing out of Firebase
+    if (activeUser && activeToken) {
+      const controller = new AbortController();
+      const timer = window.setTimeout(() => controller.abort(), 2000);
+      try {
+        const idToken = await activeUser.getIdToken();
+        await fetch('/api/auth/2fa/logout', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${idToken}`,
+          },
+          signal: controller.signal,
+          body: JSON.stringify({ token: activeToken }),
+        });
+      } catch {
+        // Non-blocking revocation
+      } finally {
+        window.clearTimeout(timer);
+      }
+    }
+
+    // 3. Detach AuthContext Firestore listeners immediately before revoking auth
     detachProfileListeners();
 
-    // 2. Clear user state first so SupplierPortal / AdminDashboard unmount and
-    //    unsubscribe all their Firestore onSnapshot listeners cleanly while token is still valid
+    // 4. Clear React user state first so SupplierPortal / AdminDashboard unmount
+    //    and unsubscribe all Firestore listeners cleanly while token is still valid
     setFirebaseUser(null);
     setUserProfile(null);
     setSupplierProfile(null);
 
-    // 3. Yield briefly so React effect cleanups finish unsubscribing Firestore listeners
+    // 5. Yield briefly so React effect cleanups finish unsubscribing Firestore listeners
     await new Promise((resolve) => setTimeout(resolve, 80));
 
-    // 4. Sign out from Firebase Auth cleanly
+    // 6. Sign out from Firebase Auth cleanly
     try {
       await firebaseSignOut(auth);
     } catch (err) {
@@ -338,6 +396,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         loading,
         signingIn,
         signingOut,
+        twoFactorVerified,
         authError,
         authErrorCode,
         isStaff,
@@ -345,6 +404,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         isSuperAdmin,
         signInWithGoogle,
         signInWithGoogleRedirect,
+        markTwoFactorVerified,
         signOut,
         refreshSupplierProfile,
       }}
