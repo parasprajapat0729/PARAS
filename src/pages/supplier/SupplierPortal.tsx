@@ -92,9 +92,12 @@ export const SupplierPortal: React.FC = () => {
     userProfile,
     supplierProfile,
     loading,
+    signingIn,
     authError,
+    authErrorCode,
     isStaff,
     signInWithGoogle,
+    signInWithGoogleRedirect,
     signOut,
   } = useAuth();
   const { lang, setLanguage, pick } = useLanguage();
@@ -188,7 +191,7 @@ export const SupplierPortal: React.FC = () => {
         list.sort((a, b) => (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0));
         setOffers(list);
       },
-      (err) => handleFirestoreError(err, OperationType.LIST, 'materialOffers')
+      (err) => console.warn('Material offers listener warning:', err)
     );
 
     const unsubQuotes = onSnapshot(
@@ -212,7 +215,7 @@ export const SupplierPortal: React.FC = () => {
         list.sort((a, b) => (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0));
         setPurchases(list);
       },
-      (err) => handleFirestoreError(err, OperationType.LIST, 'purchaseOrders')
+      (err) => console.warn('Purchase orders listener warning:', err)
     );
 
     const unsubPickups = onSnapshot(
@@ -222,7 +225,7 @@ export const SupplierPortal: React.FC = () => {
         list.sort((a, b) => (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0));
         setPickups(list);
       },
-      (err) => handleFirestoreError(err, OperationType.LIST, 'pickupRequests')
+      (err) => console.warn('Pickup requests listener warning:', err)
     );
 
     const unsubNotifs = onSnapshot(
@@ -602,19 +605,45 @@ export const SupplierPortal: React.FC = () => {
             </p>
 
             {authError && (
-              <div className="mt-4 p-3 text-xs text-red-800 bg-red-50 border border-red-200 rounded-lg">
-                {authError}
+              <div className="mt-4 p-3.5 text-xs text-red-800 bg-red-50 border border-red-200 rounded-lg space-y-2">
+                <p>{authError}</p>
+                {authErrorCode === 'auth/unauthorized-domain' && (
+                  <a
+                    href="https://console.firebase.google.com/project/valid-runner-ck4jk/authentication/settings"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-block font-semibold underline text-red-900 hover:text-red-700"
+                  >
+                    Open Firebase Authorized Domains Settings →
+                  </a>
+                )}
               </div>
             )}
 
             <button
               type="button"
-              onClick={() => signInWithGoogle()}
-              className="mt-6 w-full flex items-center justify-center gap-3 px-4 py-3 text-sm font-semibold text-white bg-emerald-900 hover:bg-emerald-800 rounded-lg transition-colors"
+              disabled={signingIn}
+              onClick={() => void signInWithGoogle()}
+              className="mt-6 w-full flex items-center justify-center gap-3 px-4 py-3 text-sm font-semibold text-white bg-emerald-900 hover:bg-emerald-800 disabled:opacity-60 rounded-lg transition-colors"
             >
               <ShieldCheck className="w-4 h-4" />
-              <span>{pick('Continue with Google Account', 'Google खाते से जारी रखें')}</span>
+              <span>
+                {signingIn
+                  ? pick('Signing in with Google...', 'Google से साइन इन हो रहा है...')
+                  : pick('Continue with Google Account', 'Google खाते से जारी रखें')}
+              </span>
             </button>
+
+            {authError && authErrorCode === 'auth/popup-blocked' && (
+              <button
+                type="button"
+                disabled={signingIn}
+                onClick={() => void signInWithGoogleRedirect()}
+                className="mt-3 w-full px-4 py-2.5 text-xs font-semibold text-emerald-900 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-lg transition-colors"
+              >
+                {pick('Pop-up blocked? Sign in via full-page redirect', 'पॉप-अप ब्लॉक है? रीडायरेक्ट से साइन इन करें')}
+              </button>
+            )}
 
             <div className="mt-6 pt-5 border-t border-slate-200 text-xs text-slate-500 space-y-1.5">
               <p>· Access-controlled KYC &amp; bank metadata under DPDP safeguards</p>

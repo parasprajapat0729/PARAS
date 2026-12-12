@@ -103,7 +103,7 @@ const ALL_OFFER_STATUSES: OfferStatus[] = [
 const CHART_COLORS = ['#064E3B', '#047857', '#059669', '#10B981', '#334155', '#64748B'];
 
 export const AdminDashboard: React.FC = () => {
-  const { firebaseUser, userProfile, loading, authError, isStaff, signInWithGoogle, signOut } =
+  const { firebaseUser, userProfile, loading, signingIn, authError, authErrorCode, isStaff, signInWithGoogle, signOut } =
     useAuth();
   const { lang } = useLanguage();
 
@@ -548,17 +548,28 @@ export const AdminDashboard: React.FC = () => {
             Restricted to verified AVITAAS Super Admin, Procurement, Accounts, and Content Management staff.
           </p>
           {authError && (
-            <p className="mt-4 p-3 text-xs text-red-200 bg-red-950/60 border border-red-800 rounded-lg">
-              {authError}
-            </p>
+            <div className="mt-4 p-3 text-xs text-red-200 bg-red-950/60 border border-red-800 rounded-lg space-y-1.5">
+              <p>{authError}</p>
+              {authErrorCode === 'auth/unauthorized-domain' && (
+                <a
+                  href="https://console.firebase.google.com/project/valid-runner-ck4jk/authentication/settings"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-block font-semibold underline text-emerald-300 hover:text-emerald-200"
+                >
+                  Open Firebase Authorized Domains Settings →
+                </a>
+              )}
+            </div>
           )}
           <button
             type="button"
-            onClick={() => signInWithGoogle()}
-            className="mt-6 w-full flex items-center justify-center gap-2 px-4 py-3 text-sm font-semibold text-white bg-emerald-700 hover:bg-emerald-600 rounded-lg"
+            disabled={signingIn}
+            onClick={() => void signInWithGoogle()}
+            className="mt-6 w-full flex items-center justify-center gap-2 px-4 py-3 text-sm font-semibold text-white bg-emerald-700 hover:bg-emerald-600 disabled:opacity-60 rounded-lg"
           >
             <ShieldCheck className="w-4 h-4" />
-            <span>Sign in with Authorized Google Account</span>
+            <span>{signingIn ? 'Signing in...' : 'Sign in with Authorized Google Account'}</span>
           </button>
           <div className="mt-5 text-center">
             <Link to={`/${lang}`} className="text-xs text-slate-400 hover:text-white">
