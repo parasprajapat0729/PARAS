@@ -16,7 +16,6 @@ const IS_PROD = process.env.NODE_ENV === 'production';
 
 const DEFAULT_RECIPIENTS = [
   'info@avitaasrecycling.com',
-  'pkumar.75036@gmail.com',
 ];
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -377,6 +376,18 @@ function getAllowedRecipients(): string[] {
   return parsed.length > 0 ? parsed : DEFAULT_RECIPIENTS;
 }
 
+function getSmtpFromAddress(recipients: string[]): string {
+  const explicitFrom = process.env.SMTP_FROM?.trim();
+  if (explicitFrom && EMAIL_REGEX.test(explicitFrom)) {
+    return explicitFrom;
+  }
+  const smtpUser = process.env.SMTP_USER?.trim();
+  if (smtpUser && EMAIL_REGEX.test(smtpUser)) {
+    return smtpUser;
+  }
+  return recipients[0] || DEFAULT_RECIPIENTS[0];
+}
+
 function createMailTransporter() {
   const user = process.env.SMTP_USER?.trim();
   const pass = process.env.SMTP_PASS?.trim();
@@ -389,8 +400,61 @@ function createMailTransporter() {
     host,
     port,
     secure: port === 465,
+    requireTLS: port === 587,
+    connectionTimeout: 8000,
+    greetingTimeout: 8000,
+    socketTimeout: 10000,
     auth: { user, pass },
   });
+}
+
+async function sendViaResend(params: {
+  to: string[];
+  replyTo: string;
+  subject: string;
+  text: string;
+  html: string;
+}): Promise<boolean> {
+  const apiKey = process.env.RESEND_API_KEY?.trim();
+  if (!apiKey || apiKey === 'MY_RESEND_API_KEY') {
+    return false;
+  }
+  const configuredFrom = process.env.RESEND_FROM?.trim() || process.env.SMTP_FROM?.trim();
+  const fromAddress =
+    configuredFrom && EMAIL_REGEX.test(configuredFrom)
+      ? `AVITAAS Recycling Hub <${configuredFrom}>`
+      : 'AVITAAS Recycling Hub <onboarding@resend.dev>';
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 8000);
+  try {
+    const resp = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        'Content-Type': 'application/json',
+      },
+      signal: controller.signal,
+      body: JSON.stringify({
+        from: fromAddress,
+        to: params.to,
+        reply_to: params.replyTo,
+        subject: params.subject,
+        text: params.text,
+        html: params.html,
+      }),
+    });
+    if (!resp.ok) {
+      console.error('Resend API delivery failed with status:', resp.status);
+      return false;
+    }
+    return true;
+  } catch (err) {
+    console.error('Resend API error:', err instanceof Error ? err.message : 'Request failed');
+    return false;
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 async function startServer() {
@@ -440,13 +504,16 @@ async function startServer() {
     }
 
     const transporter = createMailTransporter();
+    const hasResend = Boolean(
+      process.env.RESEND_API_KEY?.trim() && process.env.RESEND_API_KEY?.trim() !== 'MY_RESEND_API_KEY'
+    );
     const recipients = getAllowedRecipients();
 
-    if (!transporter) {
+    if (!transporter && !hasResend) {
       res.status(200).json({
         ok: true,
         emailSent: false,
-        reason: 'smtp_not_configured',
+        reason: 'email_not_configured',
       });
       return;
     }
@@ -509,26 +576,44 @@ async function startServer() {
       </div>
     `;
 
-    try {
-      const fromAddress = process.env.SMTP_USER?.trim() || recipients[0];
-      await transporter.sendMail({
-        from: `"AVITAAS Recycling Hub" <${fromAddress}>`,
-        to: recipients.join(', '),
+    if (transporter) {
+      try {
+        const fromAddress = getSmtpFromAddress(recipients);
+        await transporter.sendMail({
+          from: `"AVITAAS Recycling Hub" <${fromAddress}>`,
+          to: recipients.join(', '),
+          replyTo: submitterEmail,
+          subject,
+          text: plainText,
+          html: htmlBody,
+        });
+
+        res.status(200).json({ ok: true, emailSent: true });
+        return;
+      } catch (err) {
+        console.error('Failed to send enquiry email via SMTP:', err instanceof Error ? err.message : 'SMTP error');
+      }
+    }
+
+    if (hasResend) {
+      const sentViaResend = await sendViaResend({
+        to: recipients,
         replyTo: submitterEmail,
         subject,
         text: plainText,
         html: htmlBody,
       });
-
-      res.status(200).json({ ok: true, emailSent: true });
-    } catch (err) {
-      console.error('Failed to send enquiry email notification:', err instanceof Error ? err.message : 'SMTP error');
-      res.status(200).json({
-        ok: true,
-        emailSent: false,
-        reason: 'smtp_delivery_failed',
-      });
+      if (sentViaResend) {
+        res.status(200).json({ ok: true, emailSent: true });
+        return;
+      }
     }
+
+    res.status(200).json({
+      ok: true,
+      emailSent: false,
+      reason: 'delivery_failed',
+    });
   });
 
   app.post('/api/chat', async (req: Request, res: Response) => {

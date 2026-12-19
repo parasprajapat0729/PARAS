@@ -22,7 +22,7 @@ export const COMPANY_INFO = {
   procurementPhone: '+91 9091555551',
   email: 'info@avitaasrecycling.com',
   complianceEmail: 'info@avitaasrecycling.com',
-  notificationEmails: ['info@avitaasrecycling.com', 'pkumar.75036@gmail.com'],
+  notificationEmails: ['info@avitaasrecycling.com'],
   eprCategoriesEn: ['E-Waste EPR', 'Plastic Waste EPR', 'Battery Waste EPR'],
   eprCategoriesHi: ['ई-वेस्ट ईपीआर', 'प्लास्टिक वेस्ट ईपीआर', 'बैटरी वेस्ट ईपीआर'],
   mapEmbedUrl:

@@ -123,8 +123,8 @@ export const SellWasteForm: React.FC<SellWasteFormProps> = ({
             {emailSent && (
               <p className="mt-1.5 text-xs text-emerald-800">
                 {pick(
-                  'An email alert has been dispatched to the AVITAAS procurement team.',
-                  'अवितास खरीद टीम को ईमेल सूचना भेज दी गई है।'
+                  `An email alert has been dispatched to ${COMPANY_INFO.email}.`,
+                  `${COMPANY_INFO.email} पर ईमेल सूचना भेज दी गई है।`
                 )}
               </p>
             )}
@@ -146,7 +146,12 @@ export const SellWasteForm: React.FC<SellWasteFormProps> = ({
                   className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold text-emerald-900 bg-white border border-emerald-300 hover:bg-emerald-50 rounded-lg transition-colors"
                 >
                   <Mail className="w-4 h-4" />
-                  <span>{pick('Send Copy via Email App', 'ईमेल ऐप से प्रति भेजें')}</span>
+                  <span>
+                    {pick(
+                      `Send Copy to ${COMPANY_INFO.email}`,
+                      `${COMPANY_INFO.email} पर प्रति भेजें`
+                    )}
+                  </span>
                 </a>
               )}
               <Link
